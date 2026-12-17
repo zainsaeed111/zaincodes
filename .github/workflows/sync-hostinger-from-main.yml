@@ -1,0 +1,52 @@
+name: Sync main to hostinger (production)
+on:
+  push:
+    branches: [main]
+    paths:
+      - "web/**"
+  workflow_dispatch:
+concurrency:
+  group: sync-hostinger
+  cancel-in-progress: false
+permissions:
+  contents: write
+jobs:
+  ci:
+    name: Lint, typecheck, test, build (web/)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: web
+    env:
+      AUTH_SECRET: ci-only-dummy-secret-not-for-production
+      NEXT_PUBLIC_SITE_URL: https://www.zaincodes.tech
+      PGLITE_DATA_DIR: .data/ci-pglite
+      STORAGE_DRIVER: local
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+  sync:
+    name: Subtree-split web/ to hostinger branch
+    needs: ci
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Split web/ and push to hostinger
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          SPLIT_SHA="$(git subtree split --prefix=web HEAD)"
+          git push origin "${SPLIT_SHA}:refs/heads/hostinger" --force
