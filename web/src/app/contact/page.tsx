@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { ContactSection } from "@/components/ContactSection";
 import { getHomeContent } from "@/lib/content";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 3600;
 
 export const metadata: Metadata = {
   title: "Contact Zain Saeed | Discuss Your Android or Mobile Project",

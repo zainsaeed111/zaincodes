@@ -1,6 +1,8 @@
 import { listPublishedPosts } from "@/lib/blog/queries";
 import { apiOk, handleRouteError } from "@/lib/http";
 
+export const revalidate = 3600;
+
 export async function GET() {
   try {
     const { posts, total } = await listPublishedPosts({ limit: 100 });

@@ -18,20 +18,24 @@ import {
 } from "@/db/schema";
 import { listProjectTypes, loadTypeSlugsForProjects } from "@/lib/project-types";
 import { canonicalizeTypeSlug } from "@/lib/project-taxonomy";
+import { CACHE_TAGS, cachedPublic } from "@/lib/cache";
 
-export async function getHomeContent() {
+async function getHomeContentUncached() {
   await ensureSchema();
   const db = getDb();
 
-  const [settings] = await db.select().from(siteSettings).limit(1);
-  const [hero] = await db.select().from(heroContent).limit(1);
-  const [about] = await db.select().from(aboutContent).limit(1);
-  const [contact] = await db.select().from(contactContent).limit(1);
-  const social = await db.select().from(socialLinks).orderBy(asc(socialLinks.sortOrder));
-  const experience = await db.select().from(experienceEntries).orderBy(asc(experienceEntries.sortOrder));
-  const education = await db.select().from(educationEntries).orderBy(asc(educationEntries.sortOrder));
-  const categories = await db.select().from(skillCategories).orderBy(asc(skillCategories.sortOrder));
-  const skillRows = await db.select().from(skills).orderBy(asc(skills.sortOrder));
+  const [[settings], [hero], [about], [contact], social, experience, education, categories, skillRows] =
+    await Promise.all([
+      db.select().from(siteSettings).limit(1),
+      db.select().from(heroContent).limit(1),
+      db.select().from(aboutContent).limit(1),
+      db.select().from(contactContent).limit(1),
+      db.select().from(socialLinks).orderBy(asc(socialLinks.sortOrder)),
+      db.select().from(experienceEntries).orderBy(asc(experienceEntries.sortOrder)),
+      db.select().from(educationEntries).orderBy(asc(educationEntries.sortOrder)),
+      db.select().from(skillCategories).orderBy(asc(skillCategories.sortOrder)),
+      db.select().from(skills).orderBy(asc(skills.sortOrder)),
+    ]);
   const featuredProjects = await db
     .select()
     .from(projects)
@@ -125,7 +129,7 @@ export async function getHomeContent() {
   };
 }
 
-export async function listPublishedProjects() {
+async function listPublishedProjectsUncached() {
   await ensureSchema();
   const db = getDb();
   const rows = await db
@@ -188,16 +192,16 @@ export async function listPublishedProjects() {
   });
 }
 
-export async function listEnabledProjectTypes() {
+async function listEnabledProjectTypesUncached() {
   return listProjectTypes();
 }
 
-export async function getProjectBySlug(slug: string) {
-  const all = await listPublishedProjects();
+async function getProjectBySlugUncached(slug: string) {
+  const all = await listPublishedProjectsUncached();
   return all.find((p) => p.slug === slug) || null;
 }
 
-export async function listPublishedServices() {
+async function listPublishedServicesUncached() {
   await ensureSchema();
   const db = getDb();
   return db
@@ -207,7 +211,7 @@ export async function listPublishedServices() {
     .orderBy(asc(services.sortOrder));
 }
 
-export async function getSeo(entityType: string, entityKey: string) {
+async function getSeoUncached(entityType: string, entityKey: string) {
   await ensureSchema();
   const db = getDb();
   const [row] = await db
@@ -217,3 +221,13 @@ export async function getSeo(entityType: string, entityKey: string) {
     .limit(1);
   return row || null;
 }
+
+/** Cached public reads — admin mutations invalidate tags (instant-live). */
+export const getHomeContent = cachedPublic(getHomeContentUncached, "home-content", [CACHE_TAGS.site, CACHE_TAGS.projects]);
+export const listPublishedProjects = cachedPublic(listPublishedProjectsUncached, "published-projects", [CACHE_TAGS.projects]);
+export const listEnabledProjectTypes = cachedPublic(listEnabledProjectTypesUncached, "project-types", [CACHE_TAGS.projects]);
+export const getProjectBySlug = cachedPublic(getProjectBySlugUncached, "project-by-slug", [CACHE_TAGS.projects]);
+export const listPublishedServices = cachedPublic(listPublishedServicesUncached, "published-services", [CACHE_TAGS.services]);
+export const getSeo = cachedPublic(getSeoUncached, "seo-entry", [CACHE_TAGS.site]);
+/** Fresh read for admin editor (never cached). */
+export const getHomeContentFresh = getHomeContentUncached;

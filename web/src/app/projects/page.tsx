@@ -5,7 +5,7 @@ import { getHomeContent, listEnabledProjectTypes, listPublishedProjects } from "
 import { canonicalizeTypeSlug } from "@/lib/project-taxonomy";
 import PortfolioLoading from "@/components/PortfolioLoading";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 3600;
 
 type Search = Promise<{ group?: string; type?: string }>;
 

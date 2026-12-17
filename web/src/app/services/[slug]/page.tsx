@@ -9,7 +9,7 @@ import { listPublishedProjects } from "@/lib/content";
 import { getService } from "@/lib/services-content";
 import { breadcrumb, SITE_URL } from "@/lib/site";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 3600;
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;

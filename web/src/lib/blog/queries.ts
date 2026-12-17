@@ -8,6 +8,7 @@ import {
   blogSlugRedirects,
   blogTags,
 } from "@/db/schema";
+import { CACHE_TAGS, cachedPublic } from "@/lib/cache";
 
 export async function promoteDueScheduledPosts() {
   await ensureSchema();
@@ -27,13 +28,13 @@ function liveStatusFilter() {
   );
 }
 
-export async function listPublishedPosts(opts?: {
+async function listPublishedPostsUncached(opts?: {
   limit?: number;
   offset?: number;
   categorySlug?: string;
   q?: string;
 }) {
-  await promoteDueScheduledPosts();
+  await ensureSchema();
   const db = getDb();
   const limit = opts?.limit ?? 20;
   const offset = opts?.offset ?? 0;
@@ -94,8 +95,8 @@ export async function listPublishedPosts(opts?: {
   return { posts, total: Number(total) || 0, category };
 }
 
-export async function getPublishedPostBySlug(slug: string) {
-  await promoteDueScheduledPosts();
+async function getPublishedPostBySlugUncached(slug: string) {
+  await ensureSchema();
   const db = getDb();
   const [post] = await db
     .select({
@@ -167,7 +168,7 @@ export async function getPublishedPostBySlug(slug: string) {
   return { post: target || null, redirectedFrom: slug };
 }
 
-export async function listRelatedPosts(postId: number, categoryId: number | null, limit = 3) {
+async function listRelatedPostsUncached(postId: number, categoryId: number | null, limit = 3) {
   await ensureSchema();
   const db = getDb();
   const filters = [liveStatusFilter(), sql`${blogPosts.id} <> ${postId}`];
@@ -188,17 +189,18 @@ export async function listRelatedPosts(postId: number, categoryId: number | null
     .limit(limit);
 }
 
-export async function listBlogCategories() {
+async function listBlogCategoriesUncached() {
   await ensureSchema();
   return getDb().select().from(blogCategories).orderBy(asc(blogCategories.name));
 }
 
-export async function listBlogTags() {
+async function listBlogTagsUncached() {
   await ensureSchema();
   return getDb().select().from(blogTags).orderBy(asc(blogTags.name));
 }
 
-export async function getPostTagNames(postId: number) {
+async function getPostTagNamesUncached(postId: number) {
+  await ensureSchema();
   const db = getDb();
   const rows = await db
     .select({ name: blogTags.name, slug: blogTags.slug })
@@ -217,3 +219,11 @@ export async function listRevisions(postId: number) {
     .orderBy(desc(blogPostRevisions.version))
     .limit(30);
 }
+
+/** Cached public reads — blog mutations invalidate the blog tag (instant-live). */
+export const listPublishedPosts = cachedPublic(listPublishedPostsUncached, "blog-posts", [CACHE_TAGS.blog]);
+export const getPublishedPostBySlug = cachedPublic(getPublishedPostBySlugUncached, "blog-post", [CACHE_TAGS.blog]);
+export const listRelatedPosts = cachedPublic(listRelatedPostsUncached, "blog-related", [CACHE_TAGS.blog]);
+export const listBlogCategories = cachedPublic(listBlogCategoriesUncached, "blog-categories", [CACHE_TAGS.blog]);
+export const listBlogTags = cachedPublic(listBlogTagsUncached, "blog-tags", [CACHE_TAGS.blog]);
+export const getPostTagNames = cachedPublic(getPostTagNamesUncached, "blog-post-tags", [CACHE_TAGS.blog]);
