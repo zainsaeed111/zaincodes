@@ -14,7 +14,7 @@ import { selectFeaturedWork } from "@/lib/project-editorial";
 import { listPublishedPosts } from "@/lib/blog/queries";
 import Link from "next/link";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 3600;
 
 export const metadata: Metadata = {
   title: { absolute: "Zain Saeed | Software Engineer (Mobile & Full-Stack)" },

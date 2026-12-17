@@ -3,10 +3,9 @@ import { eq } from "drizzle-orm";
 import { ensureSchema, getDb } from "@/db/client";
 import { blogCategories, blogPosts, projects } from "@/db/schema";
 import { SERVICE_PAGES } from "@/lib/services-content";
-import { promoteDueScheduledPosts } from "@/lib/blog/queries";
 import { SITE_URL } from "@/lib/site";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 3600;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = SITE_URL;
@@ -28,7 +27,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   let categoryRoutes: MetadataRoute.Sitemap = [];
   try {
     await ensureSchema();
-    await promoteDueScheduledPosts();
     const db = getDb();
     const publishedProjects = await db
       .select({ slug: projects.slug, updatedAt: projects.updatedAt })

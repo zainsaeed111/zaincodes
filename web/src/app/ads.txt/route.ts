@@ -1,6 +1,6 @@
 import { formatAdsTxtLine, getMonetizationConfig } from "@/lib/blog/monetization";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 3600;
 
 export async function GET() {
   const config = await getMonetizationConfig();
@@ -11,7 +11,7 @@ export async function GET() {
       status: 404,
       headers: {
         "Content-Type": "text/plain; charset=utf-8",
-        "Cache-Control": "no-store",
+        "Cache-Control": "public, max-age=3600",
       },
     });
   }

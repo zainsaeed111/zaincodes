@@ -18,7 +18,7 @@ import { defaultProjectMedia } from "@/lib/project-media";
 import { categoryMetaLabel, resolveCategory } from "@/lib/project-taxonomy";
 import { isProjectLink, projectStoreLabel } from "@/lib/url";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 3600;
 
 export async function generateMetadata({
   params,

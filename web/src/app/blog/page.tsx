@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { listBlogCategories, listPublishedPosts } from "@/lib/blog/queries";
 import { SITE_URL } from "@/lib/site";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 3600;
 
 export async function generateMetadata(): Promise<Metadata> {
   const { total } = await listPublishedPosts({ limit: 1 }).catch(() => ({ total: 0 }));

@@ -12,7 +12,7 @@ import { getMonetizationConfig, splitArticleForMidSlot } from "@/lib/blog/moneti
 import { BlogAdSlot } from "@/components/blog/BlogAdSlot";
 import { ShareButtons } from "@/components/blog/ShareButtons";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 3600;
 
 export async function generateMetadata({
   params,

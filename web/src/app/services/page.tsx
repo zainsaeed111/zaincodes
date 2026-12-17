@@ -5,7 +5,7 @@ import { listPublishedServices } from "@/lib/content";
 import { getService, SERVICE_ORDER } from "@/lib/services-content";
 import { ServiceIcon } from "@/components/brand/ServiceIcon";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 3600;
 
 export const metadata: Metadata = {
   title: "Android, Flutter, React Native & Web Development Services | Zain Saeed",

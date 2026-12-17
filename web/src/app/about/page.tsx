@@ -7,7 +7,7 @@ import { StructuredData } from "@/components/StructuredData";
 import { getHomeContent, listPublishedProjects } from "@/lib/content";
 import { SITE_URL } from "@/lib/site";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 3600;
 
 export const metadata: Metadata = {
   title: "About Zain Saeed | Software Engineer (Mobile & Full-Stack)",

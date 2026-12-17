@@ -6,6 +6,7 @@ import { blogCategories } from "@/db/schema";
 import { slugify } from "@/lib/blog/sanitize";
 import { guardAdminRead, guardAdminWrite } from "@/lib/admin-guard";
 import { apiError, apiOk, fromZodError, handleRouteError } from "@/lib/http";
+import { revalidateBlogSurfaces } from "@/lib/blog/revalidate";
 
 export async function GET(req: NextRequest) {
   try {
@@ -36,6 +37,7 @@ export async function POST(req: NextRequest) {
     const [existing] = await db.select().from(blogCategories).where(eq(blogCategories.slug, slug)).limit(1);
     if (existing) return apiError("CONFLICT", "Category slug already exists.");
     const [category] = await db.insert(blogCategories).values({ slug, name: parsed.data.name }).returning();
+    revalidateBlogSurfaces(null, category.slug);
     return apiOk({ category });
   } catch (err) {
     return handleRouteError(err);

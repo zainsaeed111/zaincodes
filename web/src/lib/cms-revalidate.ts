@@ -1,9 +1,13 @@
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
+import { CACHE_TAGS } from "@/lib/cache";
 import { SERVICE_ORDER } from "@/lib/services-content";
 
 /** Invalidate all public surfaces after admin CMS writes (no redeploy needed). */
 export function revalidateSiteSurfaces(opts?: { projectSlug?: string | null; serviceSlug?: string | null }) {
   try {
+    for (const tag of [CACHE_TAGS.site, CACHE_TAGS.projects, CACHE_TAGS.services, CACHE_TAGS.monetization]) {
+      revalidateTag(tag, { expire: 0 });
+    }
     revalidatePath("/");
     revalidatePath("/projects");
     revalidatePath("/about");
