@@ -471,6 +471,7 @@ CREATE TABLE IF NOT EXISTS media_assets (
   mime_type TEXT NOT NULL,
   bytes INTEGER NOT NULL DEFAULT 0,
   kind TEXT NOT NULL,
+  data BYTEA,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
@@ -723,6 +724,7 @@ async function applySchema() {
     return;
   }
 
+  await addColumn(client, "media_assets", "data", "BYTEA");
   await addColumn(client, "blog_posts", "body_html", "TEXT");
   await addColumn(client, "blog_posts", "featured_image_alt", "TEXT");
   await addColumn(client, "blog_posts", "seo_title", "TEXT");
