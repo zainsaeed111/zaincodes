@@ -1,14 +1,14 @@
 import { NextRequest } from "next/server";
 import { z } from "zod";
-import { ensureSchema, getDb } from "@/db/client";
-import { mediaAssets, resumeAssets } from "@/db/schema";
+import { ensureSchema, getDb, querySql } from "@/db/client";
+import { resumeAssets } from "@/db/schema";
 import { requireAdminMutation } from "@/lib/auth";
 import { apiError, apiOk, handleRouteError } from "@/lib/http";
 import { rateLimit } from "@/lib/rate-limit";
 import { ALLOWED_UPLOADS, getStorage, isPdfBuffer, type StorageKind } from "@/lib/storage";
 import { eq } from "drizzle-orm";
 import { compressUploadedImage } from "@/lib/images/compress";
-import { shouldStoreMediaInDb } from "@/lib/storage/db-media";
+import { shouldStoreMediaInDb, storeMediaAssetDurably } from "@/lib/storage/db-media";
 import { storageDriverName } from "@/lib/storage";
 
 const kindSchema = z.enum(["resumes", "projects", "blog", "brand"]);
@@ -66,62 +66,100 @@ export async function POST(req: NextRequest) {
 
     await ensureSchema();
     const db = getDb();
-    await db.insert(mediaAssets).values({
+    const baseValues = {
       storageKey: stored.key,
       filename: stored.filename,
       mimeType: stored.mimeType,
       bytes: stored.bytes,
       kind,
-      // Durable copy: local disk is wiped on Hostinger redeploy.
-      data: shouldStoreMediaInDb(storageDriverName(), optimized.mimeType, optimized.data.byteLength)
-        ? optimized.data
-        : null,
-    });
-
-    if (kind === "resumes") {
-      await db.update(resumeAssets).set({ isCurrent: false }).where(eq(resumeAssets.isCurrent, true));
-      const [resume] = await db
-        .insert(resumeAssets)
-        .values({
-          storageKey: stored.key,
-          filename: stored.filename,
-          mimeType: stored.mimeType,
-          bytes: stored.bytes,
-          isCurrent: true,
-        })
-        .returning();
-
-      return apiOk({
-        uploaded: {
-          key: stored.key,
-          url: stored.publicPath,
-          filename: stored.filename,
-          bytes: stored.bytes,
-          mimeType: stored.mimeType,
-          kind,
-          optimized: optimized.optimized,
-          originalBytes: optimized.originalBytes,
-        },
-        resume: {
-          id: resume.id,
-          filename: resume.filename,
-          url: "/api/resume",
-        },
-      });
-    }
-
-    return apiOk({
-      uploaded: {
-        key: stored.key,
-        url: stored.publicPath,
-        filename: stored.filename,
-        bytes: stored.bytes,
-        mimeType: stored.mimeType,
-        kind,
-        optimized: optimized.optimized,
-        originalBytes: optimized.originalBytes,
+    };
+    // Durable copy: local disk is wiped on Hostinger redeploy. Never let
+    // the DB copy fail the upload (missing column / Neon suspended):
+    // self-heal, then metadata-only, then local-only with a warning.
+    const durable = await storeMediaAssetDurably({
+      wantData: shouldStoreMediaInDb(
+        storageDriverName(),
+        optimized.mimeType,
+        optimized.data.byteLength,
+      ),
+      insertWithData: async () => {
+        // Raw decode(hex): a Buffer param JSON-serializes badly over
+        // Neon HTTP, and PGlite rejects hex strings for bytea params.
+        await querySql(
+          `INSERT INTO media_assets (storage_key, filename, mime_type, bytes, kind, data)
+           VALUES ($1, $2, $3, $4, $5, decode($6, 'hex'))`,
+          [
+            baseValues.storageKey,
+            baseValues.filename,
+            baseValues.mimeType,
+            baseValues.bytes,
+            baseValues.kind,
+            optimized.data.toString("hex"),
+          ],
+        );
+      },
+      insertWithoutData: async () => {
+        // Raw SQL without the `data` column: a Drizzle insert still lists
+        // it (as DEFAULT), which fails on a pre-migration schema.
+        await querySql(
+          `INSERT INTO media_assets (storage_key, filename, mime_type, bytes, kind)
+           VALUES ($1, $2, $3, $4, $5)`,
+          [baseValues.storageKey, baseValues.filename, baseValues.mimeType, baseValues.bytes, baseValues.kind],
+        );
       },
     });
+
+    const uploaded = {
+      key: stored.key,
+      url: stored.publicPath,
+      filename: stored.filename,
+      bytes: stored.bytes,
+      mimeType: stored.mimeType,
+      kind,
+      optimized: optimized.optimized,
+      originalBytes: optimized.originalBytes,
+      durable: durable.durable,
+      ...(durable.warning ? { warning: durable.warning } : {}),
+    };
+
+    if (kind === "resumes") {
+      try {
+        await db.update(resumeAssets).set({ isCurrent: false }).where(eq(resumeAssets.isCurrent, true));
+        const [resume] = await db
+          .insert(resumeAssets)
+          .values({
+            storageKey: stored.key,
+            filename: stored.filename,
+            mimeType: stored.mimeType,
+            bytes: stored.bytes,
+            isCurrent: true,
+          })
+          .returning();
+
+        return apiOk({
+          uploaded,
+          resume: {
+            id: resume.id,
+            filename: resume.filename,
+            url: "/api/resume",
+          },
+        });
+      } catch (err) {
+        console.warn(
+          "[media] resume record failed, upload kept locally:",
+          err instanceof Error ? err.message : err,
+        );
+        return apiOk({
+          uploaded: {
+            ...uploaded,
+            warning: uploaded.warning ?? "Resume saved locally; database record failed.",
+          },
+          resume: null,
+        });
+      }
+    }
+
+    return apiOk({ uploaded });
   } catch (err) {
     return handleRouteError(err);
   }

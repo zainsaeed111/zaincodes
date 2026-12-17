@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { eq } from "drizzle-orm";
-import { ensureSchema, getDb } from "@/db/client";
-import { mediaAssets } from "@/db/schema";
+import { ensureMediaDataColumn, ensureSchema, getDb } from "@/db/client";
+import { decodeBytea, mediaAssets } from "@/db/schema";
 
 /**
  * Durable media fallback.
@@ -31,6 +31,9 @@ export async function readMediaFromDb(
 ): Promise<{ data: Buffer; mimeType: string; filename: string } | null> {
   try {
     await ensureSchema();
+    // Heal a pre-PR#7 production DB (column missing) instead of 500ing;
+    // any failure still lands in the catch -> placeholder 404.
+    await ensureMediaDataColumn();
     const db = getDb();
     const [row] = await db
       .select({
@@ -42,12 +45,70 @@ export async function readMediaFromDb(
       .where(eq(mediaAssets.storageKey, key))
       .limit(1);
     if (!row?.data) return null;
-    const data = Buffer.isBuffer(row.data) ? row.data : Buffer.from(row.data as Uint8Array);
+    const data = decodeBytea(row.data as Buffer);
     if (data.byteLength === 0) return null;
     return { data, mimeType: row.mimeType, filename: row.filename };
   } catch {
     // DB unavailable / column not migrated yet: caller serves placeholder.
     return null;
+  }
+}
+
+export type DurableStoreResult = {
+  /** True when the bytea copy is in the DB (survives redeploys). */
+  durable: boolean;
+  /** True when at least the media_assets metadata row was stored. */
+  metadataStored: boolean;
+  warning?: string;
+};
+
+/**
+ * Store an upload's media_assets row without ever failing the upload:
+ * 1) self-heal the `data` column, then insert WITH the durable bytes;
+ * 2) if that fails for any reason (missing column, bytea encoding, Neon
+ *    suspended), log and retry metadata-only (no `data` reference, so it
+ *    works even on a pre-migration schema);
+ * 3) if even that fails, report it — the local file is already stored
+ *    and its URL still works until the next redeploy.
+ */
+export async function storeMediaAssetDurably(opts: {
+  wantData: boolean;
+  ensureColumn?: () => Promise<void>;
+  insertWithData: () => Promise<void>;
+  insertWithoutData: () => Promise<void>;
+}): Promise<DurableStoreResult> {
+  const ensureColumn = opts.ensureColumn ?? ensureMediaDataColumn;
+  if (opts.wantData) {
+    try {
+      await ensureColumn();
+      await opts.insertWithData();
+      return { durable: true, metadataStored: true };
+    } catch (err) {
+      console.warn(
+        "[media] durable DB copy failed, falling back to metadata-only:",
+        err instanceof Error ? err.message : err,
+      );
+    }
+  }
+  try {
+    await opts.insertWithoutData();
+    return {
+      durable: false,
+      metadataStored: true,
+      warning: opts.wantData
+        ? "Upload saved locally; durable DB copy failed and will not survive a redeploy."
+        : undefined,
+    };
+  } catch (err) {
+    console.warn(
+      "[media] media_assets metadata insert failed:",
+      err instanceof Error ? err.message : err,
+    );
+    return {
+      durable: false,
+      metadataStored: false,
+      warning: "Upload saved locally; database record could not be stored.",
+    };
   }
 }
 
