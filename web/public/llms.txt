@@ -1,0 +1,28 @@
+# ZainCodes — Zain Saeed
+
+> Zain Saeed is a full-stack developer (Flutter, Node.js, Next.js, React) and native Android (Kotlin) specialist who builds mobile apps, web platforms, desktop applications, and custom software using AI-assisted engineering workflows. Works remotely with clients and teams worldwide.
+
+## Core Services
+- Mobile App Development: https://zaincodes.tech/services/mobile-app-development
+- Android Development (Kotlin & Java): https://zaincodes.tech/services/android-development
+- Flutter Development (iOS, Android & Web): https://zaincodes.tech/services/flutter-development
+- Full-Stack Development (Next.js, Node.js, PostgreSQL, Cloudflare Workers): https://zaincodes.tech/services/full-stack-development
+- Web Development (React, Next.js, TypeScript): https://zaincodes.tech/services/web-development
+- Custom Software Development: https://zaincodes.tech/services/custom-software-development
+- Desktop Application Development: https://zaincodes.tech/services/desktop-application-development
+
+## Selected Case Studies
+- Campus Insight II (SKANS): https://zaincodes.tech/portfolio/campus-insight-ii-skans — Native Android LMS with 10,000+ Google Play downloads.
+- FoxtServe: https://zaincodes.tech/portfolio/foxtserve — Multi-role Flutter + React/Cloudflare Workers property-services platform with AI voice intake.
+- FoxtInn: https://zaincodes.tech/portfolio/foxtinn-hotel-operations — Multi-tenant hospitality operations SaaS (Next.js, PostgreSQL, iOS & Android).
+- Baby SOS: https://zaincodes.tech/portfolio/baby-sos-childcare — On-demand childcare marketplace built with Flutter and Stripe.
+- Raabett (Paylink): https://zaincodes.tech/portfolio/rabbet-paylink-fintech — Native Android FinTech app with 1,000+ Google Play downloads.
+
+## Profiles & Contact
+- Portfolio: https://zaincodes.tech
+- Projects: https://zaincodes.tech/projects
+- About: https://zaincodes.tech/about
+- Contact: https://zaincodes.tech/contact
+- LinkedIn: https://www.linkedin.com/in/zainsaeeddeveloper/
+- GitHub: https://github.com/zainsaeed111
+- Email: iamzainofficial4211@gmail.com

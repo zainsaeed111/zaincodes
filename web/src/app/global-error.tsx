@@ -1,5 +1,7 @@
 "use client";
 
+import "./globals.css";
+
 export default function GlobalError({
   error,
   reset,
@@ -9,11 +11,11 @@ export default function GlobalError({
 }) {
   return (
     <html lang="en">
-      <body style={{ fontFamily: "system-ui, sans-serif", padding: "2rem", background: "#0b1020", color: "#f5f7fb" }}>
+      <body style={{ padding: "var(--space-4)" }}>
         <h1>ZainCodes temporarily unavailable</h1>
         <p>A critical error occurred. Please retry in a moment.</p>
         {error.digest ? <p style={{ opacity: 0.7 }}>Ref: {error.digest}</p> : null}
-        <button type="button" onClick={reset} style={{ marginTop: "1rem", padding: "0.6rem 1rem" }}>
+        <button className="btn" type="button" onClick={reset} style={{ marginTop: "var(--space-3)" }}>
           Try again
         </button>
       </body>

@@ -1,0 +1,32 @@
+name: Copy production assets to unify branch
+on:
+  push:
+    branches: [chore/unify-main-web-production]
+    paths:
+      - ".github/workflows/copy-production-assets.yml"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  copy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: chore/unify-main-web-production
+          fetch-depth: 0
+      - name: Copy binary assets from hostinger branch into web/
+        run: |
+          git fetch origin hostinger
+          mkdir -p /tmp/prod
+          git archive origin/hostinger | tar -x -C /tmp/prod
+          mkdir -p web/public web/src/app
+          cp -a /tmp/prod/public/. web/public/
+          cp -a /tmp/prod/src/app/favicon.ico web/src/app/favicon.ico
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add web/public web/src/app/favicon.ico
+          git diff --cached --stat
+          git commit -m "Add production binary assets to web/" || echo "No changes"
+          git push origin HEAD:chore/unify-main-web-production

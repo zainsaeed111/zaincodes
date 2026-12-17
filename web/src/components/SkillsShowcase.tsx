@@ -1,72 +1,86 @@
-"use client";
-
-import Link from "next/link";
 import { TechIcon } from "@/components/brand/TechIcon";
 import { Reveal } from "@/components/motion/Reveal";
 
-type Skill = { id: number; name: string; level?: number; color?: string | null };
-type Category = { id: number; title: string; icon?: string | null; skills: Skill[] };
+type Category = { id: number; title: string; skills: Array<{ id: number; name: string }> };
 
-const DISPLAY_LABEL: Record<string, string> = {
-  "Mobile Application Engineering": "Mobile",
-  "Web & Admin Portals": "Web & full-stack",
-  "Backend & Mobile APIs": "Backend & APIs",
-  "Developer Tools & AI": "Tools & AI",
-};
+const groups = [
+  {
+    name: "Android",
+    tools: ["Kotlin", "Java", "MVVM", "Hilt", "Retrofit", "Media3 ExoPlayer", "WorkManager"],
+  },
+  {
+    name: "Flutter",
+    tools: ["Flutter", "Dart", "Riverpod", "GetX", "Provider", "go_router", "Dio", "Clean Architecture"],
+  },
+  {
+    name: "Web & Cross-Platform",
+    tools: ["React Native", "Expo", "React", "TypeScript", "Next.js", "Cloudflare Workers", "D1", "Drizzle"],
+  },
+  {
+    name: "Integrations & Tools",
+    tools: ["REST APIs", "Firebase", "Stripe", "Socket.IO", "Git", "GitHub Actions", "Postman", "Cursor", "Google Antigravity"],
+  },
+];
 
-const RELATED: Record<string, { label: string; href: string }> = {
-  "Mobile Application Engineering": { label: "Android & Flutter work", href: "/projects" },
-  "Web & Admin Portals": { label: "Web case studies", href: "/projects" },
-  "Backend & Mobile APIs": { label: "Full-stack systems", href: "/services/full-stack-development" },
-  "Developer Tools & AI": { label: "Custom software", href: "/services/custom-software-development" },
-};
+// Exclude legacy or unconfirmed skills from rendering if stale DB rows exist.
+const excludedSkills = new Set([
+  "android (kotlin)",
+  "flutter & dart",
+  "android (java)",
+  "java spring boot",
+  "firebase & push notifications",
+  "node.js / express",
+  "node.js",
+  "node.js backend",
+  "react & next.js",
+  "wordpress",
+  "html5 / css3 / js",
+  "vs code & cursor ai",
+  "git & github",
+  "android studio & gradle",
+  "jetpack compose",
+  "coroutines",
+  "flow",
+  "coroutines/flow",
+  "room",
+  "unit testing",
+  "crashlytics",
+  "prisma",
+  "desktop apps",
+  "twilio",
+]);
 
-function labelFor(title: string) {
-  return DISPLAY_LABEL[title] || title;
-}
+const core = new Set(groups.flatMap((group) => group.tools.map((tool) => tool.toLowerCase())));
 
 export function SkillsShowcase({ categories }: { categories: Category[] }) {
-  if (!categories.length) return null;
+  const additional = [
+    ...new Set(categories.flatMap((category) => category.skills.map((skill) => skill.name.trim()))),
+  ].filter((tool) => tool && !core.has(tool.toLowerCase()) && !excludedSkills.has(tool.toLowerCase()));
+  const stack = additional.length ? [...groups, { name: "Additional tools", tools: additional }] : groups;
 
   return (
-    <section className="section skills-section" id="skills">
+    <section className="home-section stack-section" id="skills" aria-labelledby="stack-title">
       <div className="container">
-        <Reveal>
-          <div className="section-intro skills-intro">
-            <p className="eyebrow">Expertise</p>
-            <h2>Technology in production</h2>
-            <p>Grouped by how it ships — no percentage bars, only tools used on real projects.</p>
-          </div>
-        </Reveal>
-
-        <div className="skills-editorial">
-          {categories.map((cat, i) => {
-            const related = RELATED[cat.title];
-            return (
-              <Reveal key={cat.id} delay={i * 0.04}>
-                <div className="skills-lane">
-                  <div className="skills-lane-head">
-                    <h3>{labelFor(cat.title)}</h3>
-                    {related ? (
-                      <Link className="skills-related" href={related.href}>
-                        {related.label}
-                      </Link>
-                    ) : null}
-                  </div>
-                  <ul className="skills-items">
-                    {cat.skills.map((s) => (
-                      <li key={s.id} className="skill-item" title={s.name}>
-                        <span className="skill-icon-wrap">
-                          <TechIcon name={s.name} size={16} />
-                        </span>
-                        <span className="skill-name">{s.name}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </Reveal>
-            );
-          })}
+        <div className="home-section-head">
+          <p className="mono-label">Skills</p>
+          <h2 id="stack-title">Verified technical stack</h2>
+        </div>
+        <div className="stack-groups">
+          {stack.map(({ name, tools }, index) => (
+            <Reveal key={name} delay={Math.min(index * 0.05, 0.2)} y={14}>
+              <section className="stack-group">
+                <h3>{name}</h3>
+                <ul>
+                  {tools.map((tool) => (
+                    <li key={tool} className="tool-chip">
+                      <TechIcon name={tool} size={20} />
+                      {tool}
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            </Reveal>
+          ))}
         </div>
       </div>
     </section>

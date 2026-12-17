@@ -15,7 +15,8 @@ Everything happens in the admin: **https://zaincodes.tech/admin → Blog → New
      (`https://…` or an internal path like `/contact`), Apply. Select a link and press
      Ctrl/Cmd+K again to edit or remove it.
 3. **Cover image** — drag & drop onto the Featured image box, paste an image (Ctrl+V),
-   upload, or paste an image URL. Always add **alt text**.
+   upload, or paste an image URL. Always add **alt text**. Uploads are
+   auto-compressed server-side (max 1600px, WebP) — upload full quality.
 4. **Category + tags** — pick a category; tags are comma-separated.
 5. **Excerpt / SEO fields** — optional. Leave them empty and they auto-fill from the
    title/article on save. Anything you type yourself is never overwritten.
@@ -30,16 +31,23 @@ until they have a published article.
 
 ## CI/CD flow
 
-- **CI (`.github/workflows/ci.yml`)** runs on every push to `main` and every pull request
-  that touches `web/`: `npm ci` → lint → typecheck → unit tests → production build.
-  It uses dummy CI-only env values and a local throwaway database — no production
-  secrets, and it never deploys.
-- **CD** is unchanged: the existing platform (Vercel) auto-deploys `main`.
-  Recommended: in GitHub → Settings → Branches, protect `main` and require the
-  "Lint, typecheck, test, build (web/)" check before merging, so broken code
-  can't reach production.
+- **Admin content is instant**: blogs, profile, projects and services edited in
+  `/admin` are database-backed and go live immediately (caches revalidate
+  automatically). No redeploy needed.
+- **Production code** is deployed by **Hostinger** (hPanel auto-deploy) from
+  the **`hostinger` branch** (app at repo root). Vercel checks are previews only.
+- **Unification:** `main`'s `web/` now holds the full production codebase, so
+  `main` is the source of truth. Once the sync workflow is enabled, the flow
+  is: merge to `main` → CI passes → sync workflow subtree-splits `web/` onto
+  `hostinger` → Hostinger auto-deploy goes live. Until sync is enabled, a
+  `main` merge does **not** deploy — production still comes from `hostinger`
+  only, so don't edit the two branches separately.
+- **CI** runs `npm ci` → lint → typecheck → unit tests → production build,
+  with dummy CI-only env (`NEXT_PUBLIC_SITE_URL=https://www.zaincodes.tech`)
+  and a throwaway local database. It never deploys by itself.
+  See [blog-agent-instructions.md](blog-agent-instructions.md).
 
-Run the same checks locally:
+Run the same checks locally (in `web/` on `main`):
 
 ```bash
 cd web

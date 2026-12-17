@@ -1,5 +1,4 @@
-"use client";
-
+import Link from "next/link";
 import { Reveal } from "@/components/motion/Reveal";
 
 type Experience = {
@@ -33,7 +32,6 @@ function dateLine(e: Experience) {
   if (e.startDate || e.endDate) {
     return [e.startDate, e.endDate].filter(Boolean).join(" – ");
   }
-  // Seed stores dates in summary like "Sep 2022 – Present (3+ Years)"
   if (e.summary && /–|-|Present|20\d{2}/i.test(e.summary) && e.summary.length < 80) {
     return e.summary;
   }
@@ -54,7 +52,6 @@ function parseEducation(e: Education) {
   let location = "";
   let institution = raw;
 
-  // Common seed: "BS Computer Science — Superior University Gold Campus, Lahore (2019 – 2023)"
   const paren = institution.match(/\(([^)]*20\d{2}[^)]*)\)\s*$/);
   if (paren) {
     dates = dates || paren[1].replace(/\s+/g, " ").trim();
@@ -71,10 +68,15 @@ function parseEducation(e: Education) {
     if (split.length >= 2) {
       return {
         degree: split[0].trim(),
-        institution: split.slice(1).join(" — ").replace(/,\s*([^,]+)$/, (_, loc) => {
-          location = loc.trim();
-          return "";
-        }).trim() || split.slice(1).join(" — "),
+        institution:
+          split
+            .slice(1)
+            .join(" — ")
+            .replace(/,\s*([^,]+)$/, (_, loc) => {
+              location = loc.trim();
+              return "";
+            })
+            .trim() || split.slice(1).join(" — "),
         location,
         dates,
         field: e.field || null,
@@ -100,7 +102,7 @@ function parseEducation(e: Education) {
 
   return {
     degree: degree || institution,
-    institution: degree ? institution : institution,
+    institution,
     location,
     dates,
     field: e.field || null,
@@ -111,81 +113,119 @@ function parseEducation(e: Education) {
 export function JourneySection({
   experience,
   education,
+  projects,
 }: {
   experience: Experience[];
   education: Education[];
+  projects: Array<{ slug: string; title: string }>;
 }) {
-  if (!experience.length && !education.length) return null;
+  const roles = experience.map((entry) => ({
+    key: `work-${entry.id}`,
+    title:
+      entry.title === "Mobile Application Developer" && entry.company?.includes("Kodex Technologies")
+        ? "Full-Stack & Mobile App Developer (Flutter · Android Kotlin)"
+        : entry.title,
+    place: stripLocationFromCompany(entry.company, entry.location),
+    dates: dateLine(entry)?.replace(/\s*\(\d+\+ Years\)/i, "") || "Sep 2022 – Present",
+    summary: responsibility(entry),
+  }));
+  const degrees = education.map((entry) => {
+    const { degree, institution, dates, summary } = parseEducation(entry);
+    const seeded = institution.includes("Superior University") || entry.school.includes("Superior University");
+    return {
+      key: `study-${entry.id}`,
+      title: seeded && !entry.field ? "BS Computer Science" : [degree, entry.field].filter(Boolean).join(" · "),
+      place: seeded ? "Superior University" : institution,
+      dates: dates || "2019 – 2023",
+      summary,
+    };
+  });
+  const roleRecords = roles.length
+    ? roles
+    : [
+        {
+          key: "role",
+          title: "Full-Stack & Mobile App Developer (Flutter · Android Kotlin)",
+          place: "Kodex Technologies",
+          dates: "Sep 2022 – Present",
+          summary: null,
+        },
+      ];
+  const degreeRecords = degrees.length
+    ? degrees
+    : [
+        {
+          key: "degree",
+          title: "BS Computer Science",
+          place: "Superior University",
+          dates: "2019 – 2023",
+          summary: null,
+        },
+      ];
+  const projectNames = [
+    "campus-insight-ii-skans",
+    "foxtserve",
+    "foxtinn-hotel-operations",
+    "baby-sos-childcare",
+  ];
+  const milestones = projectNames.flatMap((slug) => projects.filter((project) => project.slug === slug));
 
   return (
-    <section className="section journey-section" id="experience">
+    <section className="home-section experience-section" id="experience" aria-labelledby="experience-title">
       <div className="container">
-        <Reveal>
-          <div className="journey-head">
-            <p className="eyebrow">Journey</p>
-            <h2>Experience & education</h2>
-          </div>
-        </Reveal>
+        <div className="home-section-head">
+          <p className="mono-label">Background</p>
+          <h2 id="experience-title">Experience &amp; education</h2>
+        </div>
 
-        <div className="journey-layout">
-          {experience.length ? (
-            <div className="journey-col">
-              <h3 className="journey-col-title">Experience</h3>
-              <ol className="timeline">
-                {experience.map((e, i) => {
-                  const company = stripLocationFromCompany(e.company, e.location);
-                  const dates = dateLine(e);
-                  const body = responsibility(e);
-                  return (
-                    <Reveal key={e.id} delay={i * 0.06}>
-                      <li className="timeline-item">
-                        <span className="timeline-marker" aria-hidden />
-                        <article className="timeline-card">
-                          <div className="timeline-top">
-                            <h4>{e.title}</h4>
-                            {dates ? <time>{dates}</time> : null}
-                          </div>
-                          <p className="timeline-org">
-                            {[company, e.location].filter(Boolean).join(" · ")}
-                          </p>
-                          {body ? <p className="timeline-body">{body}</p> : null}
-                        </article>
-                      </li>
-                    </Reveal>
-                  );
-                })}
-              </ol>
-            </div>
-          ) : null}
+        <div className="journey-split">
+          <Reveal className="journey-block" y={14}>
+            <p className="mono-label journey-group-label">Experience</p>
+            <ol className={`resume-timeline ${milestones.length ? "resume-timeline--two" : "resume-timeline--single"}`}>
+              {roleRecords.map((record) => (
+                <li key={record.key}>
+                  <p className="mono-label">{record.dates}</p>
+                  <div>
+                    <h3>{record.title}</h3>
+                    {record.place && record.place !== record.title ? <p>{record.place}</p> : null}
+                    {record.summary ? <p>{record.summary}</p> : null}
+                  </div>
+                </li>
+              ))}
+              {milestones.length ? (
+                <li className="resume-milestones">
+                  <div>
+                    <h3>Featured project milestones</h3>
+                    <ul>
+                      {milestones.map((project) => (
+                        <li key={project.slug}>
+                          <Link className="text-link" href={`/portfolio/${project.slug}`}>
+                            {project.title} <span aria-hidden>↗</span>
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </li>
+              ) : null}
+            </ol>
+          </Reveal>
 
-          {education.length ? (
-            <div className="journey-col">
-              <h3 className="journey-col-title">Education</h3>
-              <ol className="timeline edu-timeline">
-                {education.map((e, i) => {
-                  const parsed = parseEducation(e);
-                  return (
-                    <Reveal key={e.id} delay={i * 0.06}>
-                      <li className="timeline-item">
-                        <span className="timeline-marker edu" aria-hidden />
-                        <article className="timeline-card">
-                          <div className="timeline-top">
-                            <h4>{parsed.degree}</h4>
-                            {parsed.dates ? <time>{parsed.dates}</time> : null}
-                          </div>
-                          <p className="timeline-org">
-                            {[parsed.institution, parsed.location].filter(Boolean).join(" · ")}
-                          </p>
-                          {parsed.field ? <p className="timeline-body">{parsed.field}</p> : null}
-                          {parsed.summary ? <p className="timeline-body">{parsed.summary}</p> : null}
-                        </article>
-                      </li>
-                    </Reveal>
-                  );
-                })}
-              </ol>
-            </div>
-          ) : null}
+          <Reveal className="journey-block" delay={0.08} y={14}>
+            <p className="mono-label journey-group-label">Education</p>
+            <ol className={`resume-timeline ${degreeRecords.length > 1 ? "resume-timeline--two" : "resume-timeline--single"}`}>
+              {degreeRecords.map((record) => (
+                <li key={record.key}>
+                  <p className="mono-label">{record.dates}</p>
+                  <div>
+                    <h3>{record.title}</h3>
+                    {record.place && record.place !== record.title ? <p>{record.place}</p> : null}
+                    {record.summary ? <p>{record.summary}</p> : null}
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </Reveal>
         </div>
       </div>
     </section>

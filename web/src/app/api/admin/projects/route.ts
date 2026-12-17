@@ -14,7 +14,16 @@ const projectSchema = z.object({
   title: z.string().min(1).max(200),
   category: z.string().min(1).max(64).optional(),
   typeSlugs: z.array(z.string().min(1).max(64)).min(1).optional(),
-  workContext: z.enum(["client", "personal", "unassigned"]).optional(),
+  workContext: z.enum(["personal", "freelance", "client", "organization", "unassigned"]).optional(),
+  organizations: z
+    .array(
+      z.object({
+        name: z.string().trim().min(1).max(120),
+        url: z.string().trim().max(500).nullable().optional(),
+      }),
+    )
+    .max(10)
+    .optional(),
   needsGroupReview: z.union([z.boolean(), z.number()]).optional(),
   categoryIcon: z.string().max(40).nullable().optional(),
   description: z.string().max(1000).nullable().optional(),
@@ -83,7 +92,7 @@ export async function POST(req: NextRequest) {
     let typeSlugs: string[];
     try {
       typeSlugs = resolveTypeSlugs(data);
-    } catch (e) {
+    } catch {
       return fromZodError(
         z.object({ typeSlugs: z.array(z.string()).min(1) }).safeParse({ typeSlugs: [] }).error!,
       );
@@ -100,6 +109,10 @@ export async function POST(req: NextRequest) {
         title: data.title,
         category: typeSlugs[0],
         workContext,
+        organizations: (data.organizations || []).map((o) => ({
+          name: o.name.trim(),
+          url: o.url?.trim() || null,
+        })),
         needsGroupReview: needsReview,
         categoryIcon: data.categoryIcon || null,
         description: data.description || null,

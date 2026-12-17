@@ -3,6 +3,7 @@
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
+import { BrandLogo } from "@/components/brand/BrandLogo";
 
 export function PageLoader() {
   const pathname = usePathname();
@@ -31,12 +32,7 @@ export function PageLoader() {
           aria-hidden
         >
           <div className="page-loader-inner">
-            <img src="/brand/zaincodes-icon-dark.svg" alt="" width={96} height={68} className="page-loader-mark brand-logo-mark-dark" />
-            <img src="/brand/zaincodes-icon-light.svg" alt="" width={96} height={68} className="page-loader-mark brand-logo-mark-light" />
-            <div className="page-loader-word">
-              <span>Zain</span>
-              <span className="brand-logo-codes">Codes</span>
-            </div>
+            <BrandLogo asLink={false} size="lg" />
             <div className="page-loader-track">
               <span />
             </div>

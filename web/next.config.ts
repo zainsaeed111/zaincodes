@@ -10,6 +10,43 @@ const nextConfig: NextConfig = {
   allowedDevOrigins: ["127.0.0.1", "localhost"],
   // Keep native/server-only packages out of the client bundle.
   serverExternalPackages: ["@electric-sql/pglite", "@neondatabase/serverless", "@aws-sdk/client-s3"],
+  images: {
+    formats: ["image/avif", "image/webp"],
+  },
+  compress: true,
+  poweredByHeader: false,
+  async headers() {
+    return [
+      {
+        source: "/(.*)",
+        headers: [
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          {
+            key: "Permissions-Policy",
+            value: "camera=(), microphone=(), geolocation=(), browsing-topics=()",
+          },
+          {
+            key: "Strict-Transport-Security",
+            value: "max-age=63072000; includeSubDomains; preload",
+          },
+        ],
+      },
+    ];
+  },
+  async redirects() {
+    return [
+      { source: "/services/android-development", destination: "/services/android-app-development", permanent: true },
+      { source: "/services/flutter-development", destination: "/services/flutter-app-development", permanent: true },
+      { source: "/services/web-development", destination: "/services/web-app-development", permanent: true },
+      { source: "/services/mobile-app-development", destination: "/services/android-app-development", permanent: true },
+      { source: "/services/full-stack-development", destination: "/services/web-app-development", permanent: true },
+      { source: "/services/custom-software-development", destination: "/services/web-app-development", permanent: true },
+      { source: "/services/desktop-application-development", destination: "/services", permanent: true },
+      { source: "/projects/:slug", destination: "/portfolio/:slug", permanent: true },
+    ];
+  },
 };
 
 async function loadConfig(): Promise<NextConfig> {

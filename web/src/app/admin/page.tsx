@@ -1,12 +1,33 @@
 "use client";
 
 import Link from "next/link";
+import { BrandLogo } from "@/components/brand/BrandLogo";
 import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import { BlogAdminPanel } from "@/components/admin/BlogAdminPanel";
 import { BlogSetupPanel } from "@/components/admin/BlogSetupPanel";
 import { BlogTrafficPanel } from "@/components/admin/BlogTrafficPanel";
 import { ProjectBanner } from "@/components/ProjectBanner";
 import { adminFetch } from "@/lib/admin-client";
+import { broadcastCmsUpdate } from "@/lib/live-sync";
+import { DEFAULT_FOXTINN_INTERVAL_MS, defaultProjectMedia } from "@/lib/project-media";
+import type { projects as projectRows, services as serviceRows } from "@/db/schema";
+import type { getHomeContent } from "@/lib/content";
+import type { ProjectTypeRecord } from "@/lib/project-taxonomy";
+
+type AdminContent = Awaited<ReturnType<typeof getHomeContent>>;
+type ProjectRow = typeof projectRows.$inferSelect;
+type AdminProject = Pick<ProjectRow, "title" | "slug" | "category"> & Partial<ProjectRow> & {
+  typeSlugs?: string[];
+  organizations?: Array<{ name: string; url?: string | null }>;
+  screenshots?: Array<string | { url: string }>;
+};
+type EditorProject = AdminProject & {
+  categorySelect: string;
+  categoryCustomDraft: string;
+  shotUrls: string[];
+  shotUrlDraft: string;
+  showListingPreview: boolean;
+};
 import {
   CATEGORY_PRESETS,
   canonicalizeTypeSlug,
@@ -34,18 +55,11 @@ export default function AdminPage() {
   const [tab, setTab] = useState<Tab>("hero");
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- legacy admin API JSON, typed at boundaries
-  const [content, setContent] = useState<any>(null);
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- legacy admin API JSON, typed at boundaries
-  const [projects, setProjects] = useState<any[]>([]);
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- legacy admin API JSON, typed at boundaries
-  const [projectTypes, setProjectTypes] = useState<any[]>([]);
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- legacy admin API JSON, typed at boundaries
-  const [services, setServices] = useState<any[]>([]);
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- legacy admin API JSON, typed at boundaries
-  const [posts, setPosts] = useState<any[]>([]);
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- legacy admin API JSON, typed at boundaries
-  const [editingProject, setEditingProject] = useState<any | null>(null);
+  const [content, setContent] = useState<AdminContent | null>(null);
+  const [projects, setProjects] = useState<Array<AdminProject & { id: number }>>([]);
+  const [projectTypes, setProjectTypes] = useState<ProjectTypeRecord[]>([]);
+  const [services, setServices] = useState<Array<typeof serviceRows.$inferSelect>>([]);
+  const [editingProject, setEditingProject] = useState<EditorProject | null>(null);
   const projectFormRef = useRef<HTMLFormElement | null>(null);
   const [socialDraft, setSocialDraft] = useState<Array<{ name: string; url: string }>>([]);
 
@@ -74,8 +88,6 @@ export default function AdminPage() {
       if (pt.res.ok) setProjectTypes(pt.data.types || []);
       const s = await adminFetch("/api/admin/services");
       if (s.res.ok) setServices(s.data.services || []);
-      const b = await adminFetch("/api/admin/blog");
-      if (b.res.ok) setPosts(b.data.posts || []);
     } catch (err) {
       console.error("admin refresh failed", err);
       setNotice(err instanceof Error ? err.message : "Admin refresh failed");
@@ -140,7 +152,10 @@ export default function AdminPage() {
     });
     setBusy(false);
     setNotice(res.ok ? "Hero saved — visible on public home." : data.error?.message || "Save failed");
-    if (res.ok) setContent(data.content);
+    if (res.ok) {
+      setContent(data.content);
+      broadcastCmsUpdate("hero");
+    }
   }
 
   async function saveAbout(e: FormEvent<HTMLFormElement>) {
@@ -165,33 +180,36 @@ export default function AdminPage() {
         settings: {
           whatsappE164: String(fd.get("whatsappE164") || ""),
           footerBlurb: String(fd.get("footerBlurb") || ""),
+          showSliderControls: fd.get("showSliderControls") === "on" ? 1 : 0,
           brandName: "ZainCodes",
         },
       }),
     });
     setBusy(false);
     setNotice(res.ok ? "About/contact/settings saved." : data.error?.message || "Save failed");
-    if (res.ok) setContent(data.content);
+    if (res.ok) {
+      setContent(data.content);
+      broadcastCmsUpdate("about");
+    }
   }
 
-  function emptyToNull(v: FormDataEntryValue | null) {
+  function emptyToNull(v: FormDataEntryValue | null | undefined) {
     const s = String(v ?? "").trim();
     return s ? s : null;
   }
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- legacy admin API JSON, typed at boundaries
-  function normalizeShotUrls(project: any): string[] {
+  function normalizeShotUrls(project: AdminProject): string[] {
     return (project?.screenshots || [])
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any -- legacy admin API JSON, typed at boundaries
-      .map((s: any) => (typeof s === "string" ? s : s?.url || ""))
+      .map((shot) => (typeof shot === "string" ? shot : shot?.url || ""))
       .map((u: string) => u.trim())
       .filter(Boolean);
   }
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- legacy admin API JSON, typed at boundaries
-  function openProjectEditor(project: any) {
-    const shotUrls = normalizeShotUrls(project);
-    const order = Array.isArray(project.showcaseImageOrder) ? project.showcaseImageOrder.filter(Boolean) : [];
+  function openProjectEditor(project: AdminProject) {
+    const storedShots = normalizeShotUrls(project);
+    const bundled = defaultProjectMedia({ ...project, screenshots: storedShots.map((url) => ({ url })) });
+    const shotUrls = bundled ? [...bundled.alternateCovers, ...bundled.screenshots].map(({ url }) => url) : storedShots;
+    const order = bundled ? bundled.alternateCovers.map(({ url }) => url) : project.showcaseImageOrder?.filter(Boolean) || [];
     const typeSlugs = Array.isArray(project.typeSlugs) && project.typeSlugs.length
       ? project.typeSlugs.map((s: string) => canonicalizeTypeSlug(s) || slugifyCategory(s))
       : [canonicalizeTypeSlug(project.category) || "web-development"];
@@ -200,20 +218,21 @@ export default function AdminPage() {
     setEditingProject({
       ...project,
       workContext: project.workContext || "unassigned",
+      organizations: Array.isArray(project.organizations) ? project.organizations : [],
       needsGroupReview: project.needsGroupReview ?? (project.workContext === "unassigned" ? 1 : 0),
       typeSlugs,
       category: primary,
       categorySelect: preset ? primary : "__custom",
       categoryCustomDraft: preset ? "" : primary,
-      categoryIcon: project.categoryIcon || (preset ? CATEGORY_PRESETS.find((p) => p.id === primary)?.icon : "spark"),
-      coverUrl: project.coverUrl || "",
+      categoryIcon: project.categoryIcon || CATEGORY_PRESETS.find((p) => p.id === primary)?.icon || "spark",
+      coverUrl: bundled?.cover.url || project.coverUrl || "",
       thumbnailUrl: project.thumbnailUrl || "",
       videoUrl: project.videoUrl || "",
       videoPosterUrl: project.videoPosterUrl || "",
       previewStyle: "banner",
-      showcaseMode: project.showcaseMode || "static",
-      showcaseAutoplay: project.showcaseAutoplay ?? 1,
-      slideshowIntervalMs: project.slideshowIntervalMs ?? 4200,
+      showcaseMode: bundled ? "slideshow" : project.showcaseMode || "static",
+      showcaseAutoplay: bundled ? 1 : project.showcaseAutoplay ?? 1,
+      slideshowIntervalMs: bundled ? DEFAULT_FOXTINN_INTERVAL_MS : project.slideshowIntervalMs ?? 4200,
       imageFit: project.imageFit || "cover",
       bannerAspect: project.bannerAspect || "16/10",
       scrollPreview: project.scrollPreview ?? 0,
@@ -273,19 +292,29 @@ export default function AdminPage() {
 
   async function onScreenshotsUpload(files: FileList | null) {
     if (!files?.length || !editingProject) return;
+    const form = projectFormRef.current;
     setBusy(true);
     setNotice("");
+    const uploaded: string[] = [];
+    const failed: string[] = [];
     try {
-      const uploaded: string[] = [];
       for (const file of Array.from(files)) {
-        uploaded.push(await uploadProjectFile(file));
+        try {
+          uploaded.push(await uploadProjectFile(file));
+        } catch (error) {
+          failed.push(`${file.name} (${error instanceof Error ? error.message : "upload failed"})`);
+        }
       }
-      const shotUrls = [...(editingProject.shotUrls || []), ...uploaded];
-      const showcaseImageOrder = [...(editingProject.showcaseImageOrder || []), ...uploaded];
-      setEditingProject({ ...editingProject, shotUrls, showcaseImageOrder });
-      setNotice(`${uploaded.length} image(s) uploaded — save project to publish.`);
-    } catch (err) {
-      setNotice(err instanceof Error ? err.message : "Screenshot upload failed");
+      if (form !== projectFormRef.current) return;
+      setEditingProject((current) => current && ({
+        ...current,
+        shotUrls: [...new Set([...current.shotUrls, ...uploaded])],
+        showcaseImageOrder: [...new Set([...(current.showcaseImageOrder || []), ...uploaded])],
+      }));
+      setNotice([
+        uploaded.length ? `${uploaded.length} image(s) added. Save the project to publish your changes.` : "",
+        failed.length ? `Could not upload ${failed.join(", ")}.` : "",
+      ].filter(Boolean).join(" "));
     } finally {
       setBusy(false);
     }
@@ -311,6 +340,8 @@ export default function AdminPage() {
     if (!editingProject) return;
     setEditingProject({
       ...editingProject,
+      coverUrl: editingProject.coverUrl === url ? "" : editingProject.coverUrl,
+      thumbnailUrl: editingProject.thumbnailUrl === url ? "" : editingProject.thumbnailUrl,
       shotUrls: (editingProject.shotUrls || []).filter((u: string) => u !== url),
       showcaseImageOrder: (editingProject.showcaseImageOrder || []).filter((u: string) => u !== url),
     });
@@ -330,7 +361,7 @@ export default function AdminPage() {
       const oj = oi + dir;
       if (oj >= 0 && oj < order.length) [order[oi], order[oj]] = [order[oj], order[oi]];
     }
-    setEditingProject({ ...editingProject, shotUrls: list, showcaseImageOrder: order.length ? order : list });
+    setEditingProject({ ...editingProject, shotUrls: list, showcaseImageOrder: order });
   }
 
   function toggleVisibleShot(url: string) {
@@ -389,6 +420,9 @@ export default function AdminPage() {
       category: selectedTypes[0],
       typeSlugs: selectedTypes,
       workContext,
+      organizations: (editingProject.organizations || [])
+        .map((org) => ({ name: (org.name || "").trim(), url: (org.url || "").trim() || null }))
+        .filter((org) => org.name),
       needsGroupReview: workContext === "unassigned" ? 1 : 0,
       categoryIcon: emptyToNull(editingProject.categoryIcon || fd.get("categoryIcon")),
       description: emptyToNull(fd.get("description")),
@@ -400,8 +434,16 @@ export default function AdminPage() {
         .split(",")
         .map((s) => s.trim())
         .filter(Boolean),
+      features: String(fd.get("features") || "")
+        .split("\n")
+        .map((s) => s.trim())
+        .filter(Boolean),
+      highlights: String(fd.get("highlights") || "")
+        .split("\n")
+        .map((s) => s.trim())
+        .filter(Boolean),
       coverUrl: emptyToNull(editingProject.coverUrl),
-      thumbnailUrl: emptyToNull(editingProject.thumbnailUrl || editingProject.coverUrl),
+      thumbnailUrl: emptyToNull(editingProject.thumbnailUrl),
       videoUrl: emptyToNull(editingProject.videoUrl),
       videoPosterUrl: emptyToNull(editingProject.videoPosterUrl),
       previewStyle: "banner",
@@ -430,9 +472,25 @@ export default function AdminPage() {
       },
     );
     setBusy(false);
-    setNotice(res.ok ? "Project saved." : data.error?.message || "Save failed");
+    setNotice(res.ok ? "Project saved — live site updated." : data.error?.message || "Save failed");
     if (res.ok) {
       setEditingProject(null);
+      broadcastCmsUpdate("projects");
+      await refresh();
+    }
+  }
+
+  async function toggleProjectStatus(project: { id: number; title: string; status?: string | null }) {
+    const nextStatus = project.status === "published" ? "draft" : "published";
+    setBusy(true);
+    const { res, data } = await adminFetch(`/api/admin/projects/${project.id}`, {
+      method: "PATCH",
+      body: JSON.stringify({ status: nextStatus }),
+    });
+    setBusy(false);
+    setNotice(res.ok ? `“${project.title}” is now ${nextStatus}.` : data.error?.message || "Status update failed");
+    if (res.ok) {
+      broadcastCmsUpdate("projects");
       await refresh();
     }
   }
@@ -447,6 +505,7 @@ export default function AdminPage() {
     setNotice(res.ok ? `Deleted “${project.title}”.` : data.error?.message || "Delete failed");
     if (res.ok) {
       if (editingProject?.id === project.id) setEditingProject(null);
+      broadcastCmsUpdate("projects");
       await refresh();
     }
   }
@@ -475,6 +534,7 @@ export default function AdminPage() {
   if (!authed) {
     return (
       <main className="page" style={{ maxWidth: 480, margin: "4rem auto", padding: "0 1rem" }}>
+        <BrandLogo asLink={false} size="sm" />
         <h1>Admin login</h1>
         <p style={{ margin: "0.75rem 0 1.25rem" }}>Server session + CSRF. No GitHub tokens.</p>
         <form className="form-grid" onSubmit={login}>
@@ -512,16 +572,17 @@ export default function AdminPage() {
     );
   }
 
-  const hero = content?.hero || {};
-  const about = content?.about || {};
-  const contact = content?.contact || {};
-  const settings = content?.settings || {};
+  const hero: Partial<NonNullable<AdminContent["hero"]>> = content?.hero || {};
+  const about: Partial<NonNullable<AdminContent["about"]>> = content?.about || {};
+  const contact: Partial<NonNullable<AdminContent["contact"]>> = content?.contact || {};
+  const settings: Partial<NonNullable<AdminContent["settings"]>> = content?.settings || {};
+  const editingProjectId = editingProject?.id;
 
   return (
     <div className="admin-shell">
       <aside className="admin-side">
         <div className="brand" style={{ marginBottom: "1rem" }}>
-          Zain<span>Codes</span> CMS
+          <BrandLogo asLink={false} size="sm" /><span className="sr-only">CMS</span>
         </div>
         {(
           [
@@ -594,6 +655,14 @@ export default function AdminPage() {
             <label>WhatsApp E.164<input name="whatsappE164" defaultValue={settings.whatsappE164 || ""} placeholder="+923001234567" /></label>
             <label>Location<input name="location" defaultValue={contact.location || ""} /></label>
             <label>Footer blurb<textarea name="footerBlurb" rows={3} defaultValue={settings.footerBlurb || ""} /></label>
+            <label className="admin-check">
+              <input
+                type="checkbox"
+                name="showSliderControls"
+                defaultChecked={Number(settings.showSliderControls ?? 0) === 1}
+              />
+              Show Auto-slide / Next cover button on public project cards
+            </label>
             <button className="btn" disabled={busy}>Save</button>
           </form>
         )}
@@ -715,8 +784,6 @@ export default function AdminPage() {
                     workContext: "unassigned",
                     needsGroupReview: 1,
                     typeSlugs: ["web-development"],
-                    categorySelect: "web-development",
-                    categoryCustomDraft: "",
                     categoryIcon: "web",
                     status: "draft",
                     sortOrder: 0,
@@ -748,8 +815,33 @@ export default function AdminPage() {
                 onSubmit={saveProject}
               >
                 <h3 style={{ margin: 0 }}>{editingProject.id ? "Edit project" : "Create project"}</h3>
-                <label>Title<input name="title" defaultValue={editingProject.title || ""} required /></label>
-                <label>Slug<input name="slug" defaultValue={editingProject.slug || ""} required /></label>
+                <label>
+                  Title
+                  <input
+                    name="title"
+                    value={editingProject.title || ""}
+                    onChange={(e) => {
+                      const nextTitle = e.target.value;
+                      const prevAutoSlug = slugifyCategory(editingProject.title || "");
+                      const shouldAutoSlug = !editingProject.id && (!editingProject.slug || editingProject.slug === prevAutoSlug);
+                      setEditingProject({
+                        ...editingProject,
+                        title: nextTitle,
+                        ...(shouldAutoSlug ? { slug: slugifyCategory(nextTitle) } : {}),
+                      });
+                    }}
+                    required
+                  />
+                </label>
+                <label>
+                  Slug
+                  <input
+                    name="slug"
+                    value={editingProject.slug || ""}
+                    onChange={(e) => setEditingProject({ ...editingProject, slug: e.target.value })}
+                    required
+                  />
+                </label>
 
                 <div className="admin-taxonomy-panel">
                   <h4>Project taxonomy</h4>
@@ -773,8 +865,10 @@ export default function AdminPage() {
                         }
                       >
                         <option value="unassigned">Needs review (All Projects only)</option>
-                        <option value="client">Client &amp; Company</option>
-                        <option value="personal">Freelance &amp; Personal</option>
+                        <option value="personal">Personal</option>
+                        <option value="freelance">Freelance</option>
+                        <option value="client">Clients</option>
+                        <option value="organization">Organization</option>
                       </select>
                     </label>
                     <label>
@@ -860,10 +954,14 @@ export default function AdminPage() {
                     Public filters:{" "}
                     <strong>
                       {editingProject.workContext === "personal"
-                        ? "Freelance & Personal"
-                        : editingProject.workContext === "client"
-                          ? "Client & Company"
-                          : "Needs review"}
+                        ? "Personal"
+                        : editingProject.workContext === "freelance"
+                          ? "Freelance"
+                          : editingProject.workContext === "client"
+                            ? "Clients"
+                            : editingProject.workContext === "organization"
+                              ? "Organization"
+                              : "Needs review"}
                     </strong>
                     {" → "}
                     <strong>
@@ -880,6 +978,82 @@ export default function AdminPage() {
                     </strong>
                     {Number(editingProject.needsGroupReview) === 1 ? " · flagged for group review" : ""}
                   </p>
+                </div>
+
+                <div className="admin-taxonomy-panel">
+                  <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", gap: "0.5rem", alignItems: "center" }}>
+                    <div>
+                      <h4 style={{ margin: 0 }}>Organizations / Client Credit (optional)</h4>
+                      <p className="muted small" style={{ margin: "0.2rem 0 0" }}>
+                        Add one or more organizations (for example, For Kodex Technologies with its website link) shown cleanly on this project.
+                      </p>
+                    </div>
+                    <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
+                      <button
+                        type="button"
+                        className="btn btn-secondary btn-sm"
+                        onClick={() => {
+                          const current = editingProject.organizations || [];
+                          if (!current.some((o) => o.name.toLowerCase() === "kodex technologies")) {
+                            setEditingProject({
+                              ...editingProject,
+                              organizations: [...current, { name: "Kodex Technologies", url: "https://kodextech.com" }],
+                            });
+                          }
+                        }}
+                      >
+                        + For Kodex Technologies
+                      </button>
+                      <button
+                        type="button"
+                        className="btn btn-secondary btn-sm"
+                        onClick={() =>
+                          setEditingProject({
+                            ...editingProject,
+                            organizations: [...(editingProject.organizations || []), { name: "", url: "" }],
+                          })
+                        }
+                      >
+                        + Add organization
+                      </button>
+                    </div>
+                  </div>
+                  {(editingProject.organizations || []).length ? (
+                    <div style={{ display: "grid", gap: "0.6rem" }}>
+                      {(editingProject.organizations || []).map((org, orgIdx) => (
+                        <div key={orgIdx} className="admin-media-row">
+                          <input
+                            value={org.name || ""}
+                            placeholder="Organization name (e.g. Kodex Technologies)"
+                            onChange={(e) => {
+                              const next = [...(editingProject.organizations || [])];
+                              next[orgIdx] = { ...next[orgIdx], name: e.target.value };
+                              setEditingProject({ ...editingProject, organizations: next });
+                            }}
+                          />
+                          <input
+                            value={org.url || ""}
+                            placeholder="Website URL (optional, e.g. https://kodextech.com)"
+                            onChange={(e) => {
+                              const next = [...(editingProject.organizations || [])];
+                              next[orgIdx] = { ...next[orgIdx], url: e.target.value };
+                              setEditingProject({ ...editingProject, organizations: next });
+                            }}
+                          />
+                          <button
+                            type="button"
+                            className="btn btn-secondary btn-sm"
+                            onClick={() => {
+                              const next = (editingProject.organizations || []).filter((_, i) => i !== orgIdx);
+                              setEditingProject({ ...editingProject, organizations: next });
+                            }}
+                          >
+                            Remove
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  ) : null}
                 </div>
 
                 <label>
@@ -901,6 +1075,24 @@ export default function AdminPage() {
                     defaultValue={Array.isArray(editingProject.technologies) ? editingProject.technologies.join(", ") : ""}
                   />
                 </label>
+                <label>
+                  Key features (one per line)
+                  <textarea
+                    name="features"
+                    rows={3}
+                    placeholder="Offline sync&#10;Role-based access control"
+                    defaultValue={Array.isArray(editingProject.features) ? editingProject.features.join("\n") : ""}
+                  />
+                </label>
+                <label>
+                  Highlights / outcomes (one per line)
+                  <textarea
+                    name="highlights"
+                    rows={3}
+                    placeholder="10,000+ Play Store installs&#10;99.9% crash-free sessions"
+                    defaultValue={Array.isArray(editingProject.highlights) ? editingProject.highlights.join("\n") : ""}
+                  />
+                </label>
                 <div className="admin-showcase-panel">
                   <h3>Media &amp; Showcase Settings</h3>
                   <p className="muted small" style={{ margin: 0 }}>
@@ -917,7 +1109,7 @@ export default function AdminPage() {
                         <button
                           type="button"
                           className="btn btn-secondary btn-sm"
-                          onClick={() => setEditingProject({ ...editingProject, coverUrl: "" })}
+                          onClick={() => setEditingProject({ ...editingProject, coverUrl: "", thumbnailUrl: "" })}
                         >
                           Remove banner
                         </button>
@@ -946,27 +1138,23 @@ export default function AdminPage() {
                   </div>
 
                   <div className="admin-media-block">
-                    <h4>Project images ({(editingProject.shotUrls || []).length})</h4>
+                    <h4>Thumbnails and gallery images ({editingProject.shotUrls.length})</h4>
                     <p className="muted small">
-                      Reorder with arrows. Click an image to include/exclude it in custom order. “Banner” sets it as the
-                      main banner.
+                      Upload multiple images at once. Use the arrows to reorder them and the star to choose the main banner.
+                      Select at least two images for a slideshow, or use a banner and one additional image. An empty selection uses all gallery images.
                     </p>
                     {(editingProject.shotUrls || []).length ? (
                       <div className="admin-shot-grid">
-                        {(editingProject.shotUrls || []).map((url: string) => {
+                        {editingProject.shotUrls.map((url, index) => {
                           const selected = (editingProject.showcaseImageOrder || []).includes(url);
                           return (
                             <div key={url} className={`admin-shot ${selected ? "is-selected" : ""}`}>
-                              {/* eslint-disable-next-line @next/next/no-img-element */}
-                              <img
-                                src={url}
-                                alt=""
+                              <button type="button" className="admin-shot-select" aria-pressed={selected}
+                                aria-label={`Include image ${index + 1} in slideshow`}
                                 onClick={() => toggleVisibleShot(url)}
-                                style={{ cursor: "pointer" }}
-                                title={selected ? "Visible in custom order" : "Click to include"}
-                              />
-                              <button type="button" aria-label="Remove image" onClick={() => removeShot(url)}>
-                                ×
+                              >
+                                {/* eslint-disable-next-line @next/next/no-img-element */}
+                                <img src={url} alt="" />
                               </button>
                               <div className="admin-shot-tools">
                                 <button type="button" aria-label="Move left" onClick={() => moveShot(url, -1)}>
@@ -978,6 +1166,7 @@ export default function AdminPage() {
                                 <button type="button" aria-label="Set as banner" onClick={() => setAsBanner(url)}>
                                   ★
                                 </button>
+                                <button type="button" aria-label="Remove image" onClick={() => removeShot(url)}>×</button>
                               </div>
                             </div>
                           );
@@ -985,13 +1174,12 @@ export default function AdminPage() {
                       </div>
                     ) : null}
                     <div className="admin-media-row">
-                      <label className="btn btn-secondary btn-sm admin-file-btn">
-                        Upload images
+                      <label>
+                        Upload thumbnails and gallery images
                         <input
                           type="file"
                           accept="image/png,image/jpeg,image/webp,image/gif"
                           multiple
-                          hidden
                           disabled={busy}
                           onChange={(e) => {
                             void onScreenshotsUpload(e.target.files);
@@ -1077,7 +1265,7 @@ export default function AdminPage() {
                   </div>
 
                   <div className="admin-media-block">
-                    <h4>Display settings</h4>
+                    <h4>Display and slideshow settings</h4>
                     <div className="admin-showcase-grid">
                       <label>
                         Display mode
@@ -1137,7 +1325,7 @@ export default function AdminPage() {
                             setEditingProject({ ...editingProject, showcaseAutoplay: e.target.checked ? 1 : 0 })
                           }
                         />
-                        Enable autoplay (slideshow / muted video)
+                        Auto-slide project thumbnails (also enables muted video autoplay)
                       </label>
                       <label className="admin-check">
                         <input
@@ -1164,7 +1352,7 @@ export default function AdminPage() {
 
                   <div className="admin-media-block">
                     <h4>Live preview</h4>
-                    <p className="muted small">Listing card appearance (same component as public gallery).</p>
+                    <p className="muted small">Check the media here before saving. Published projects can be opened from the Projects list below.</p>
                     <div className="admin-preview-stage">
                       <ProjectBanner
                         title={editingProject.title || "Untitled project"}
@@ -1188,7 +1376,7 @@ export default function AdminPage() {
                 </div>
                 <label>GitHub<input name="githubLink" defaultValue={editingProject.githubLink || ""} /></label>
                 <label>Live<input name="liveLink" defaultValue={editingProject.liveLink || ""} /></label>
-                <label>Play Store<input name="playStoreLink" defaultValue={editingProject.playStoreLink || ""} /></label>
+                <label>Store URL (Google Play or App Store)<input name="playStoreLink" defaultValue={editingProject.playStoreLink || ""} /></label>
                 <div style={{ display: "flex", flexWrap: "wrap", gap: "0.75rem" }}>
                   <button className="btn" disabled={busy}>
                     Save project
@@ -1196,12 +1384,12 @@ export default function AdminPage() {
                   <button className="btn btn-secondary" type="button" onClick={() => setEditingProject(null)}>
                     Cancel
                   </button>
-                  {editingProject.id ? (
+                  {editingProjectId ? (
                     <button
                       className="btn btn-danger"
                       type="button"
                       disabled={busy}
-                      onClick={() => deleteProject({ id: editingProject.id, title: editingProject.title || "project" })}
+                      onClick={() => deleteProject({ id: editingProjectId, title: editingProject.title || "project" })}
                     >
                       Delete
                     </button>
@@ -1214,23 +1402,36 @@ export default function AdminPage() {
               <div
                 key={p.id}
                 className="admin-card"
-                style={{ display: "flex", justifyContent: "space-between", gap: "1rem", alignItems: "center" }}
+                style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", gap: "1rem", alignItems: "center" }}
               >
                 <div>
                   <strong>{p.title}</strong>
                   <div className="muted small">
                     {p.workContext === "personal"
-                      ? "Freelance"
-                      : p.workContext === "client"
-                        ? "Client"
-                        : "Needs review"}{" "}
+                      ? "Personal"
+                      : p.workContext === "freelance"
+                        ? "Freelance"
+                        : p.workContext === "client"
+                          ? "Clients"
+                          : p.workContext === "organization"
+                            ? "Organization"
+                            : "Needs review"}{" "}
                     → {(p.typeSlugs || [p.category]).join(", ")} · {p.status} · {p.showcaseMode || "static"}
                     {Number(p.scrollPreview) === 1 ? " · scroll" : ""}
                     {Number(p.isFeatured) === 1 ? " · featured" : ""}
                     {Number(p.needsGroupReview) === 1 ? " · review group" : ""} · {p.slug}
                   </div>
                 </div>
-                <div style={{ display: "flex", gap: "0.5rem", flexShrink: 0 }}>
+                <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem" }}>
+                  {p.status === "published" ? <Link className="btn btn-secondary btn-sm" href={`/portfolio/${p.slug}`}>View project</Link> : null}
+                  <button
+                    className="btn btn-secondary btn-sm"
+                    type="button"
+                    disabled={busy}
+                    onClick={() => toggleProjectStatus(p)}
+                  >
+                    {p.status === "published" ? "Move to draft" : "Publish"}
+                  </button>
                   <button className="btn btn-secondary btn-sm" type="button" onClick={() => openProjectEditor(p)}>
                     Edit
                   </button>

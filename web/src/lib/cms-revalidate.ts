@@ -1,10 +1,15 @@
 import { revalidatePath } from "next/cache";
+import { SERVICE_ORDER } from "@/lib/services-content";
 
-/** Invalidate public surfaces after admin CMS writes (no redeploy needed). */
+/** Invalidate all public surfaces after admin CMS writes (no redeploy needed). */
 export function revalidateSiteSurfaces(opts?: { projectSlug?: string | null; serviceSlug?: string | null }) {
   try {
     revalidatePath("/");
     revalidatePath("/projects");
+    revalidatePath("/about");
+    revalidatePath("/contact");
+    revalidatePath("/services");
+    revalidatePath("/blog");
     revalidatePath("/api/projects");
     revalidatePath("/api/content/home");
     revalidatePath("/sitemap.xml");
@@ -15,10 +20,9 @@ export function revalidateSiteSurfaces(opts?: { projectSlug?: string | null; ser
     if (opts?.serviceSlug) {
       revalidatePath(`/services/${opts.serviceSlug}`);
     } else {
-      // Service list edits — refresh all known service landings lightly via layout/home.
-      revalidatePath("/services/web-development");
-      revalidatePath("/services/full-stack-development");
-      revalidatePath("/services/mobile-app-development");
+      for (const slug of SERVICE_ORDER) {
+        revalidatePath(`/services/${slug}`);
+      }
     }
   } catch {
     // Ignore outside request context (scripts/tests).

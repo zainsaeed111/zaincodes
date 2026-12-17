@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { listPublishedPosts } from "@/lib/blog/queries";
+import { SITE_URL } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
 
@@ -12,7 +13,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
   const { category, total } = await listPublishedPosts({ categorySlug: slug, limit: 1 });
-  if (!category) return { title: "Category" };
+  if (!category) return { title: "Category", robots: { index: false, follow: false } };
   return {
     title: `${category.name} — Blog`,
     description: `Articles in ${category.name} from ZainCodes.`,
@@ -31,9 +32,17 @@ export default async function BlogCategoryPage({
   const { slug } = await params;
   const { posts, category, total } = await listPublishedPosts({ categorySlug: slug, limit: 24 });
   if (!category) notFound();
+  const collectionLd = {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    name: `${category.name} — ZainCodes Blog`,
+    url: `${SITE_URL}/blog/category/${slug}`,
+    publisher: { "@id": `${SITE_URL}/#person` },
+  };
 
   return (
     <main className="section blog-index">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(collectionLd) }} />
       <div className="container">
         <nav className="blog-breadcrumbs">
           <Link href="/blog">Blog</Link>

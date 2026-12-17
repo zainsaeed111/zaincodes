@@ -2,25 +2,29 @@ import type { Metadata } from "next";
 import { AboutSection } from "@/components/AboutSection";
 import { ContactSection } from "@/components/ContactSection";
 import { HeroStage } from "@/components/HeroStage";
+import { HowIWork } from "@/components/HowIWork";
 import { JourneySection } from "@/components/JourneySection";
 import { ServicesShowcase } from "@/components/ServicesShowcase";
 import { SkillsShowcase } from "@/components/SkillsShowcase";
 import { WorkShowcase } from "@/components/WorkShowcase";
 import { getHomeContent, listPublishedProjects, listPublishedServices } from "@/lib/content";
+import { StructuredData } from "@/components/StructuredData";
+import { SITE_URL } from "@/lib/site";
+import { selectFeaturedWork } from "@/lib/project-editorial";
 import { listPublishedPosts } from "@/lib/blog/queries";
 import Link from "next/link";
 
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: { absolute: "ZainCodes — Web, Full Stack & Mobile Development" },
+  title: { absolute: "Zain Saeed | Software Engineer (Mobile & Full-Stack)" },
   description:
-    "Hire ZainCodes for custom web development, full-stack systems, and Android/Flutter mobile apps. Clear process, real case studies, production focus.",
+    "Software Engineer specializing in mobile apps (Flutter for cross-platform, Android Kotlin for native), web admin backends, and micro-SaaS products. Available remotely worldwide.",
   alternates: { canonical: "/" },
 };
 
 export default async function HomePage() {
-  let content: Awaited<ReturnType<typeof getHomeContent>> = {
+  const emptyContent = {
     hero: null,
     about: null,
     contact: null,
@@ -31,59 +35,75 @@ export default async function HomePage() {
     experience: [],
     education: [],
     featuredProjects: [],
-  } as unknown as Awaited<ReturnType<typeof getHomeContent>>;
-  let projects: Awaited<ReturnType<typeof listPublishedProjects>> = [];
-  let latestPosts: Awaited<ReturnType<typeof listPublishedPosts>>["posts"] = [];
-  let services: Awaited<ReturnType<typeof listPublishedServices>> = [];
-  try {
-    content = await getHomeContent();
-    projects = await listPublishedProjects();
-    services = await listPublishedServices();
-    latestPosts = (await listPublishedPosts({ limit: 3 })).posts;
-  } catch {
-    // Keep homepage renderable if local DB is warming or locked.
-  }
+  };
+  const content = await getHomeContent().catch(() => emptyContent);
+  const [projects, services, latest] =
+    content === emptyContent
+      ? [[], [], { posts: [] }]
+      : await Promise.all([
+          listPublishedProjects().catch(() => []),
+          listPublishedServices().catch(() => []),
+          listPublishedPosts({ limit: 3 }).catch(() => ({ posts: [] })),
+        ]);
+  const latestPosts = latest.posts;
   const hero = content.hero;
   const about = content.about;
+  const showSliderControls = Number(content.settings?.showSliderControls ?? 0) === 1;
+  const featuredWork = selectFeaturedWork(projects);
+  const linkedin =
+    content.social.find(
+      (profile) => profile.name.trim().toLowerCase() === "linkedin" && /^https?:\/\//i.test(profile.url),
+    )?.url || "https://www.linkedin.com/in/zainsaeeddeveloper";
 
   return (
-    <main>
+    <main className="portfolio-home">
+      <StructuredData
+        data={{
+          "@context": "https://schema.org",
+          "@type": "ItemList",
+          itemListElement: featuredWork
+            .flatMap(({ projects }) => projects)
+            .map(({ slug, title }, index) => ({
+              "@type": "ListItem",
+              position: index + 1,
+              name: title,
+              url: `${SITE_URL}/portfolio/${slug}`,
+            })),
+        }}
+      />
       <HeroStage
         badge={hero?.badge}
         badgeEnabled={hero?.badgeEnabled == null ? true : Number(hero.badgeEnabled) !== 0}
         greeting={hero?.greeting}
-        description={hero?.description}
+        headline={hero?.title}
+        subheadline={hero?.description}
         avatarUrl={hero?.avatarUrl}
+        statApps={hero?.statApps}
+        statYears={hero?.statYears}
+        statSatisfaction={hero?.statSatisfaction}
+        linkedinUrl={linkedin}
+        projectCount={projects.length}
       />
 
-      <AboutSection
-        introTitle={about?.introTitle}
-        introText={about?.introText}
-        location={about?.location || content.contact?.location}
-        experienceSummary={about?.experienceSummary}
-        educationSummary={about?.educationSummary}
-        company={about?.company}
-        years={hero?.statYears}
-        productsShipped={hero?.statApps}
-        hasResume={Boolean(content.resume)}
-      />
-
+      <WorkShowcase groups={featuredWork} showSliderControls={showSliderControls} />
       <ServicesShowcase
         services={services.map((s) => ({
           slug: s.slug,
           title: s.title,
           summary: s.summary,
-          capabilities: s.capabilities || [],
           href: s.href || null,
-          sortOrder: s.sortOrder,
         }))}
       />
-
-      <WorkShowcase projects={projects} />
-
       <SkillsShowcase categories={content.skills || []} />
+      <JourneySection experience={content.experience || []} education={content.education || []} projects={projects} />
+      <HowIWork />
 
-      <JourneySection experience={content.experience || []} education={content.education || []} />
+      <AboutSection
+        introText={about?.introText}
+        location={about?.location || content.contact?.location}
+        company={about?.company}
+        hasResume={Boolean(content.resume)}
+      />
 
       {latestPosts.length ? (
         <section className="section blog-index">
@@ -123,11 +143,18 @@ export default async function HomePage() {
       ) : null}
 
       <ContactSection
-        email={content.contact?.email}
-        phone={content.contact?.phone}
-        location={content.contact?.location}
-        whatsapp={content.settings?.whatsappE164 || content.contact?.phone}
-        social={(content.social || []).map((s) => ({ name: s.name, url: s.url, icon: s.icon }))}
+        email={content.contact?.email || "iamzainofficial4211@gmail.com"}
+        phone={content.contact?.phone || "+92-304-9057852"}
+        location={content.contact?.location || "Available Remotely (Worldwide)"}
+        whatsapp={content.settings?.whatsappE164 || content.contact?.phone || "+92-304-9057852"}
+        social={
+          content.social?.length
+            ? content.social.map((s) => ({ name: s.name, url: s.url, icon: s.icon }))
+            : [
+                { name: "GitHub", url: "https://github.com/zainsaeed111" },
+                { name: "LinkedIn", url: "https://www.linkedin.com/in/zainsaeeddeveloper" },
+              ]
+        }
       />
     </main>
   );

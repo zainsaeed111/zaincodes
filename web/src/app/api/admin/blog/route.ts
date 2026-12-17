@@ -2,7 +2,7 @@ import { desc, eq } from "drizzle-orm";
 import { NextRequest } from "next/server";
 import { z } from "zod";
 import { ensureSchema, getDb } from "@/db/client";
-import { blogCategories, blogPosts, blogPostTags, blogTags } from "@/db/schema";
+import { blogCategories, blogPosts, blogTags } from "@/db/schema";
 import { isSlugTaken, normalizePostPayload, saveRevision, syncPostTags } from "@/lib/blog/admin";
 import { revalidateBlogSurfaces } from "@/lib/blog/revalidate";
 import { runBlogSeoChecklist } from "@/lib/blog/seo-check";

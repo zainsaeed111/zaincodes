@@ -1,13 +1,22 @@
 import Link from "next/link";
+import { ArrowLeft, Check } from "lucide-react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { ProjectBanner } from "@/components/ProjectBanner";
+import { ProjectCover } from "@/components/ProjectCover";
+import { ProjectExternalLink } from "@/components/ProjectExternalLink";
 import { ProjectGallery } from "@/components/ProjectGallery";
+import { ProjectOrganizations } from "@/components/ProjectOrganizations";
+import { TechIcon } from "@/components/brand/TechIcon";
+import { arrangeProjectMedia, projectAppStoreLine, projectEditorial } from "@/lib/project-editorial";
+import { getService } from "@/lib/services-content";
+import { breadcrumb, OG_COVER, SITE_URL } from "@/lib/site";
+import { StructuredData } from "@/components/StructuredData";
 import { Reveal } from "@/components/motion/Reveal";
 import { getProjectBySlug, listPublishedProjects } from "@/lib/content";
 import { parseVideoUrl } from "@/lib/media";
+import { defaultProjectMedia } from "@/lib/project-media";
 import { categoryMetaLabel, resolveCategory } from "@/lib/project-taxonomy";
-import { isPublicUrl } from "@/lib/url";
+import { isProjectLink, projectStoreLabel } from "@/lib/url";
 
 export const dynamic = "force-dynamic";
 
@@ -19,15 +28,22 @@ export async function generateMetadata({
   const { slug } = await params;
   const project = await getProjectBySlug(slug);
   if (!project) return { title: "Project" };
+  const coverUrl = project.coverUrl || defaultProjectMedia(project)?.cover.url;
+  const metaTitle =
+    slug === "campus-insight-ii-skans"
+      ? "Android LMS & Secure Video Playback | Campus Insight"
+      : `${project.title} Case Study`;
   return {
-    title: project.title,
+    title: slug === "campus-insight-ii-skans" ? { absolute: metaTitle } : metaTitle,
     description: project.description || project.longDescription || undefined,
     alternates: { canonical: `/portfolio/${slug}` },
     openGraph: {
       title: project.title,
       description: project.description || undefined,
-      images: project.coverUrl ? [project.coverUrl] : undefined,
+      url: `/portfolio/${slug}`,
+      images: coverUrl ? [coverUrl] : [OG_COVER],
     },
+    twitter: { card: "summary_large_image", images: [coverUrl || OG_COVER.url] },
   };
 }
 
@@ -46,90 +62,154 @@ export default async function ProjectDetailPage({
   const prev = all[(idx - 1 + all.length) % all.length];
   const related = all.filter((p) => p.slug !== project.slug).slice(0, 3);
 
-  const images = [
-    ...(project.coverUrl ? [{ url: project.coverUrl, alt: project.title }] : []),
-    ...((project.screenshots || []).map((s) => ({ url: s.url, alt: s.alt }))),
-  ].filter((img, i, arr) => arr.findIndex((x) => x.url === img.url) === i);
+  const editorial = projectEditorial(slug);
+  const bundledMedia = defaultProjectMedia(project);
+  const coverUrl = project.coverUrl || project.thumbnailUrl;
+  const cover = coverUrl ? { url: coverUrl } : bundledMedia?.cover ?? null;
+  const screenshots = project.screenshots.filter(
+    (image, index, arr) => arr.findIndex(({ url }) => url === image.url) === index,
+  );
+  const images = arrangeProjectMedia(
+    slug,
+    cover,
+    bundledMedia ? [...bundledMedia.alternateCovers, ...bundledMedia.screenshots] : screenshots,
+  );
 
   const tech = (project.technologies as string[] | null) || [];
   const features = (project.features as string[] | null) || [];
   const highlights = (project.highlights as string[] | null) || [];
   const video = parseVideoUrl(project.videoUrl);
+  const liveLink = isProjectLink(project.liveLink) ? project.liveLink : null;
+  const storeLink = isProjectLink(project.playStoreLink) ? project.playStoreLink : editorial?.store;
+  const githubLink = isProjectLink(project.githubLink, "githubLink") ? project.githubLink : null;
+  const appStoreLine = projectAppStoreLine(project.longDescription);
+  const appStoreLink = isProjectLink(appStoreLine?.[1]) ? appStoreLine[1] : null;
+  const overview =
+    appStoreLine && appStoreLink ? project.longDescription?.replace(appStoreLine[0], "").trim() : project.longDescription;
+  const liveLabel = editorial?.liveLabel || `Visit ${project.title}`;
   const jsonLd = {
     "@context": "https://schema.org",
-    "@type": "CreativeWork",
-    name: project.title,
+    "@type": "Article",
+    headline: project.title,
     description: project.description,
-    url: `/portfolio/${project.slug}`,
+    url: `${SITE_URL}/portfolio/${project.slug}`,
+    author: { "@id": `${SITE_URL}/#person` },
+    image: new URL(project.coverUrl || bundledMedia?.cover.url || OG_COVER.url, SITE_URL).href,
+    sameAs: [liveLink, storeLink, githubLink, appStoreLink].filter(Boolean),
   };
 
   return (
     <main className="case-study">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <StructuredData data={jsonLd} />
+      <StructuredData data={breadcrumb({ name: "Projects", path: "/projects" }, { name: project.title, path: `/portfolio/${slug}` })} />
 
       <div className="case-hero">
         <div className="container case-hero-grid">
           <div className="case-hero-copy">
+            <nav className="blog-breadcrumbs" aria-label="Breadcrumb">
+              <Link href="/">Home</Link>
+              <span>/</span>
+              <Link href="/projects">Projects</Link>
+              <span>/</span>
+              <span aria-current="page">{project.title}</span>
+            </nav>
             <Link href="/projects" className="case-back">
-              ← All projects
+              <ArrowLeft size={16} strokeWidth={1.8} aria-hidden /> All projects
             </Link>
             <p className="eyebrow">{categoryMetaLabel(project.category, project.workContext)}</p>
             <h1>{project.title}</h1>
             {project.description ? <p className="case-summary">{project.description}</p> : null}
+            {editorial || project.organizations?.length ? (
+              <dl className="case-facts">
+                <div>
+                  <dt className="mono-label">Organization</dt>
+                  <dd>
+                    <ProjectOrganizations
+                      organizations={project.organizations}
+                      fallbackName={editorial?.organization || "Kodex Technologies"}
+                      className="case-org-links"
+                    />
+                  </dd>
+                </div>
+                {editorial ? (
+                  <div>
+                    <dt className="mono-label">{editorial.role}</dt>
+                    <dd>{editorial.outcome}</dd>
+                  </div>
+                ) : null}
+              </dl>
+            ) : null}
             <div className="case-actions">
-              {isPublicUrl(project.liveLink) ? (
-                <a className="btn" href={project.liveLink} target="_blank" rel="noopener noreferrer">
-                  Live demo
-                </a>
+              {liveLink ? (
+                <ProjectExternalLink href={liveLink} slug={slug} linkType="live" className="btn">
+                  {liveLabel}
+                </ProjectExternalLink>
               ) : null}
-              {isPublicUrl(project.playStoreLink) ? (
-                <a className="btn btn-secondary" href={project.playStoreLink} target="_blank" rel="noopener noreferrer">
-                  Play Store
-                </a>
+              {storeLink ? (
+                <ProjectExternalLink
+                  href={storeLink}
+                  slug={slug}
+                  linkType={projectStoreLabel(storeLink) === "App Store" ? "app_store" : "play_store"}
+                  className="btn btn-secondary"
+                >
+                  {projectStoreLabel(storeLink)}
+                </ProjectExternalLink>
               ) : null}
-              {isPublicUrl(project.githubLink) ? (
-                <a className="btn btn-secondary" href={project.githubLink} target="_blank" rel="noopener noreferrer">
-                  Source
-                </a>
+              {appStoreLink && appStoreLink !== storeLink ? (
+                <ProjectExternalLink
+                  href={appStoreLink}
+                  slug={slug}
+                  linkType="app_store"
+                  className="btn btn-secondary"
+                >
+                  App Store
+                </ProjectExternalLink>
+              ) : null}
+              {githubLink ? (
+                <ProjectExternalLink href={githubLink} slug={slug} linkType="github" className="btn btn-secondary">
+                  GitHub repository
+                </ProjectExternalLink>
               ) : null}
               {video ? (
-                <a className="btn btn-secondary" href={video.watchUrl} target="_blank" rel="noopener noreferrer">
-                  Watch video
-                </a>
+                <ProjectExternalLink
+                  href={video.watchUrl}
+                  slug={slug}
+                  linkType="video"
+                  className="btn btn-secondary"
+                >
+                  Watch walkthrough
+                </ProjectExternalLink>
               ) : null}
             </div>
           </div>
           <div className="case-hero-media">
-            <ProjectBanner
-              className="case-hero-banner"
-              title={project.title}
-              category={project.category}
-              coverUrl={project.coverUrl}
-              thumbnailUrl={project.thumbnailUrl}
-              videoUrl={project.videoUrl}
-              videoPosterUrl={project.videoPosterUrl}
-              showcaseMode={project.showcaseMode}
-              showcaseAutoplay={project.showcaseAutoplay}
-              slideshowIntervalMs={project.slideshowIntervalMs}
-              imageFit={project.imageFit}
-              bannerAspect={project.bannerAspect}
-              scrollPreview={project.scrollPreview}
-              showcaseImageOrder={project.showcaseImageOrder}
-              screenshots={project.screenshots}
-              size="lg"
-            />
+            <ProjectCover {...project} showcaseMode={video ? "video" : project.showcaseMode} size="lg" />
           </div>
         </div>
       </div>
 
       <div className="container case-body">
+        {images.length || editorial ? (
+          <section className="case-block case-gallery-section" aria-labelledby="gallery-title">
+            <p className="eyebrow">Media</p>
+            <h2 id="gallery-title">Project gallery</h2>
+            <ProjectGallery
+              images={images}
+              title={project.title}
+              slug={slug}
+              device={editorial?.device ?? (/mobile|android|flutter/i.test(project.category) ? "phone" : "browser")}
+              categoryLabel={resolveCategory(project.category, project.categoryIcon).label}
+              technologies={tech}
+            />
+          </section>
+        ) : null}
         <div className="case-grid">
           <div className="case-main">
-            {project.longDescription ? (
+            {overview ? (
               <Reveal>
                 <section className="case-block">
                   <h2>Overview</h2>
-                  <p className="case-prose">{project.longDescription}</p>
+                  <p className="case-prose">{overview}</p>
                 </section>
               </Reveal>
             ) : null}
@@ -146,7 +226,7 @@ export default async function ProjectDetailPage({
             {project.solution ? (
               <Reveal>
                 <section className="case-block">
-                  <h2>Solution</h2>
+                  <h2>My contributions</h2>
                   <p className="case-prose">{project.solution}</p>
                 </section>
               </Reveal>
@@ -155,10 +235,13 @@ export default async function ProjectDetailPage({
             {features.length ? (
               <Reveal>
                 <section className="case-block">
-                  <h2>Features</h2>
+                  <h2>Delivered workflows</h2>
                   <ul className="case-list">
                     {features.map((f) => (
-                      <li key={f}>{f}</li>
+                      <li key={f}>
+                        <Check size={16} strokeWidth={1.8} aria-hidden />
+                        {f}
+                      </li>
                     ))}
                   </ul>
                 </section>
@@ -170,15 +253,6 @@ export default async function ProjectDetailPage({
                 <section className="case-block">
                   <h2>Architecture</h2>
                   <p className="case-prose">{project.architecture}</p>
-                </section>
-              </Reveal>
-            ) : null}
-
-            {images.length > 1 ? (
-              <Reveal>
-                <section className="case-block">
-                  <h2>Gallery</h2>
-                  <ProjectGallery images={images} category={project.category} technologies={tech} />
                 </section>
               </Reveal>
             ) : null}
@@ -207,9 +281,9 @@ export default async function ProjectDetailPage({
                         style={{ width: "100%", borderRadius: 12 }}
                       />
                     ) : (
-                      <a className="btn" href={video.watchUrl} target="_blank" rel="noopener noreferrer">
+                      <ProjectExternalLink href={video.watchUrl} slug={slug} linkType="video" className="btn">
                         Open video
-                      </a>
+                      </ProjectExternalLink>
                     )}
                   </div>
                 </section>
@@ -221,10 +295,13 @@ export default async function ProjectDetailPage({
             {tech.length ? (
               <Reveal>
                 <div className="case-meta-card">
-                  <h3>Stack</h3>
+                  <h2>Stack</h2>
                   <div className="case-tags">
                     {tech.map((t) => (
-                      <span key={t}>{t}</span>
+                      <span key={t}>
+                        <TechIcon name={t} size={16} />
+                        {t}
+                      </span>
                     ))}
                   </div>
                 </div>
@@ -234,7 +311,7 @@ export default async function ProjectDetailPage({
             {highlights.length ? (
               <Reveal delay={0.05}>
                 <div className="case-meta-card">
-                  <h3>Highlights</h3>
+                  <h2>Highlights</h2>
                   <ul className="case-list compact">
                     {highlights.map((h) => (
                       <li key={h}>{h}</li>
@@ -244,33 +321,39 @@ export default async function ProjectDetailPage({
               </Reveal>
             ) : null}
 
-            {isPublicUrl(project.liveLink) ||
-            isPublicUrl(project.playStoreLink) ||
-            isPublicUrl(project.githubLink) ||
-            video ? (
+            {liveLink || storeLink || appStoreLink || githubLink || video ? (
               <Reveal delay={0.08}>
                 <div className="case-meta-card">
-                  <h3>Links</h3>
+                  <h2>Approved links</h2>
                   <div className="case-aside-links">
-                    {isPublicUrl(project.liveLink) ? (
-                      <a href={project.liveLink} target="_blank" rel="noopener noreferrer">
-                        Live demo
-                      </a>
+                    {liveLink ? (
+                      <ProjectExternalLink href={liveLink} slug={slug} linkType="live">
+                        {liveLabel}
+                      </ProjectExternalLink>
                     ) : null}
-                    {isPublicUrl(project.playStoreLink) ? (
-                      <a href={project.playStoreLink} target="_blank" rel="noopener noreferrer">
-                        Play Store
-                      </a>
+                    {storeLink ? (
+                      <ProjectExternalLink
+                        href={storeLink}
+                        slug={slug}
+                        linkType={projectStoreLabel(storeLink) === "App Store" ? "app_store" : "play_store"}
+                      >
+                        {projectStoreLabel(storeLink)}
+                      </ProjectExternalLink>
                     ) : null}
-                    {isPublicUrl(project.githubLink) ? (
-                      <a href={project.githubLink} target="_blank" rel="noopener noreferrer">
-                        GitHub
-                      </a>
+                    {appStoreLink && appStoreLink !== storeLink ? (
+                      <ProjectExternalLink href={appStoreLink} slug={slug} linkType="app_store">
+                        App Store
+                      </ProjectExternalLink>
+                    ) : null}
+                    {githubLink ? (
+                      <ProjectExternalLink href={githubLink} slug={slug} linkType="github">
+                        GitHub repository
+                      </ProjectExternalLink>
                     ) : null}
                     {video ? (
-                      <a href={video.watchUrl} target="_blank" rel="noopener noreferrer">
-                        Video
-                      </a>
+                      <ProjectExternalLink href={video.watchUrl} slug={slug} linkType="video">
+                        Video walkthrough
+                      </ProjectExternalLink>
                     ) : null}
                   </div>
                 </div>
@@ -286,23 +369,13 @@ export default async function ProjectDetailPage({
               {related.map((p) => (
                 <article key={p.slug} className="pg-card">
                   <Link href={`/portfolio/${p.slug}`} className="pg-media">
-                    <ProjectBanner
-                      title={p.title}
-                      category={p.category}
-                      coverUrl={p.coverUrl}
-                      thumbnailUrl={p.thumbnailUrl}
-                      videoUrl={p.videoUrl}
-                      videoPosterUrl={p.videoPosterUrl}
-                      showcaseMode={p.showcaseMode}
-                      showcaseAutoplay={0}
-                      slideshowIntervalMs={p.slideshowIntervalMs}
-                      imageFit={p.imageFit}
-                      bannerAspect={p.bannerAspect}
-                      scrollPreview={0}
-                      showcaseImageOrder={p.showcaseImageOrder}
-                      screenshots={p.screenshots}
+                    <ProjectCover
+                      {...p}
+                      numeral={all.findIndex((item) => item.slug === p.slug) + 1}
                       size="sm"
                       interactive={false}
+                      showcaseAutoplay={0}
+                      scrollPreview={0}
                     />
                   </Link>
                   <div className="pg-body">
@@ -337,10 +410,15 @@ export default async function ProjectDetailPage({
         <div className="case-cta-band">
           <div>
             <h2>Have a similar product in mind?</h2>
-            <p>Tell me about the goals, timeline, and constraints — I’ll reply with a clear next step.</p>
+            <p>Share your requirements, current stack and timeline — I will reply with a focused next step.</p>
+            {editorial ? (
+              <Link className="text-link" href={`/services/${editorial.service}`}>
+                {getService(editorial.service)?.title}
+              </Link>
+            ) : null}
           </div>
-          <Link className="btn" href="/#contact">
-            Start a project
+          <Link className="btn" href="/contact">
+            Discuss Your Project
           </Link>
         </div>
       </div>

@@ -2,9 +2,6 @@
  * Production-like local acceptance checks against localhost:3001.
  * Does not deploy. Does not print secrets.
  */
-import fs from "node:fs";
-import path from "node:path";
-
 const BASE = process.env.SMOKE_BASE || "http://127.0.0.1:3001";
 const email = process.env.ADMIN_BOOTSTRAP_EMAIL;
 const password = process.env.ADMIN_BOOTSTRAP_PASSWORD;

@@ -1,163 +1,100 @@
 "use client";
 
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { ArrowLeft, ArrowRight, Expand, X } from "lucide-react";
+import { useRef, useState } from "react";
+import { ProjectPlaceholder } from "@/components/ProjectPlaceholder";
+import { projectSlotUrl } from "@/lib/project-editorial";
 
 type Shot = { url: string; alt?: string | null };
 
-export type GalleryVariant = "browser" | "browser-stack" | "phone-android" | "phone-flutter";
-
-export function resolveGalleryVariant(category: string, technologies?: string[] | null): GalleryVariant {
-  if (category === "flutter") return "phone-flutter";
-  if (category === "android") return "phone-android";
-  const fullstack = (technologies || []).some((t) =>
-    /node|express|spring|nestjs|postgres|mongo|api|django|laravel/i.test(t),
-  );
-  return fullstack ? "browser-stack" : "browser";
-}
-
 export function ProjectGallery({
   images,
-  category,
+  title,
+  slug,
+  device,
+  categoryLabel,
   technologies,
 }: {
-  images: Shot[];
-  category: string;
+  images: Array<Shot | null>;
+  title: string;
+  slug: string;
+  device: "phone" | "browser";
+  categoryLabel?: string | null;
   technologies?: string[] | null;
 }) {
-  const list = useMemo(() => images.filter((i) => i.url), [images]);
-  const [idx, setIdx] = useState(0);
-  const [lightbox, setLightbox] = useState(false);
-  const touchX = useRef<number | null>(null);
-  const reduce = useReducedMotion();
-  const variant = resolveGalleryVariant(category, technologies);
-  const active = list[idx] || list[0];
-  const secondary = list[(idx + 1) % Math.max(list.length, 1)] || active;
+  const slots = projectSlotUrl(slug, 1) ? Math.max(3, images.length) : images.length;
+  const [selected, setSelected] = useState(0);
+  const [broken, setBroken] = useState<Record<string, true>>({});
+  const dialog = useRef<HTMLDialogElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const touch = useRef(0);
+  if (!slots) return null;
 
-  const next = useCallback(() => {
-    if (!list.length) return;
-    setIdx((i) => (i + 1) % list.length);
-  }, [list.length]);
-  const prev = useCallback(() => {
-    if (!list.length) return;
-    setIdx((i) => (i - 1 + list.length) % list.length);
-  }, [list.length]);
-
-  useEffect(() => {
-    if (!lightbox && list.length <= 1) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "ArrowRight") next();
-      if (e.key === "ArrowLeft") prev();
-      if (e.key === "Escape") setLightbox(false);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [lightbox, next, prev, list.length]);
-
-  if (!active) return null;
-
-  const media = (
-    <AnimatePresence mode="wait">
-      <motion.div
-        key={active.url + idx}
-        initial={reduce ? false : { opacity: 0, y: 12, scale: 0.985 }}
-        animate={{ opacity: 1, y: 0, scale: 1 }}
-        exit={reduce ? undefined : { opacity: 0, y: -8, scale: 0.99 }}
-        transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-      >
-        {variant === "phone-android" || variant === "phone-flutter" ? (
-          <div className={`mock-phone ${variant === "phone-flutter" ? "flutter" : "android"}`}>
-            <div className="notch" />
-            <img src={active.url} alt={active.alt || "Project screenshot"} />
-          </div>
-        ) : variant === "browser-stack" ? (
-          <div className="mock-stack">
-            <div className="mock-browser back">
-              <div className="mock-browser-bar">
-                <span className="dot" />
-                <span className="dot" />
-                <span className="dot" />
-              </div>
-              <img src={secondary.url} alt="" />
-            </div>
-            <div className="mock-browser front">
-              <div className="mock-browser-bar">
-                <span className="dot" />
-                <span className="dot" />
-                <span className="dot" />
-                <span className="url-chip">full-stack</span>
-              </div>
-              <img src={active.url} alt={active.alt || "Project screenshot"} />
-            </div>
-          </div>
-        ) : (
-          <div className="mock-browser">
-            <div className="mock-browser-bar">
-              <span className="dot" />
-              <span className="dot" />
-              <span className="dot" />
-            </div>
-            <img src={active.url} alt={active.alt || "Project screenshot"} />
-          </div>
-        )}
-      </motion.div>
-    </AnimatePresence>
-  );
+  const active = Math.min(selected, slots - 1);
+  const step = (delta: number) => setSelected((active + delta + slots) % slots);
+  const renderShot = (index: number) => {
+    const shot = images[index];
+    const placeholder = projectSlotUrl(slug, index + 1);
+    if (!shot || shot.url === placeholder || broken[shot.url]) {
+      return (
+        <ProjectPlaceholder
+          title={title}
+          device={device}
+          slot={index + 1}
+          categoryLabel={categoryLabel}
+          technologies={technologies}
+        />
+      );
+    }
+    return (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img src={shot.url} alt={shot.alt || `${title} - gallery view ${index + 1}`}
+        loading="lazy" onError={() => setBroken((previous) => ({ ...previous, [shot.url]: true }))} />
+    );
+  };
+  const handleArrows = (event: React.KeyboardEvent) => {
+    if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+      event.preventDefault();
+      step(event.key === "ArrowLeft" ? -1 : 1);
+    }
+  };
 
   return (
-    <div className={`gallery gallery-${variant}`}>
-      <button
-        type="button"
-        className="gallery-stage"
-        style={{ border: 0, background: "transparent", padding: 0, cursor: "zoom-in", width: "100%" }}
-        onClick={() => setLightbox(true)}
-        onTouchStart={(e) => {
-          touchX.current = e.changedTouches[0]?.clientX ?? null;
+    <div className="project-gallery" onKeyDown={handleArrows}>
+      <button type="button" className="project-gallery-stage" ref={trigger}
+        onClick={() => dialog.current?.showModal()}
+        onTouchStart={(event) => { touch.current = event.changedTouches[0].clientX; }}
+        onTouchEnd={(event) => {
+          const distance = event.changedTouches[0].clientX - touch.current;
+          if (Math.abs(distance) > 40) step(distance > 0 ? -1 : 1);
         }}
-        onTouchEnd={(e) => {
-          if (touchX.current == null) return;
-          const dx = e.changedTouches[0].clientX - touchX.current;
-          if (dx > 40) prev();
-          if (dx < -40) next();
-          touchX.current = null;
-        }}
-        aria-label="Open image lightbox"
-      >
-        {media}
+        aria-label={`Expand gallery image ${active + 1}`}>
+        {renderShot(active)}
+        <span className="gallery-expand"><Expand size={18} strokeWidth={1.8} aria-hidden /></span>
       </button>
-      {list.length > 1 ? (
-        <div className="gallery-nav" role="tablist" aria-label="Screenshots">
-          <button type="button" onClick={prev} aria-label="Previous" style={{ width: "auto", padding: "0 0.75rem" }}>
-            ‹
-          </button>
-          {list.map((shot, i) => (
-            <button
-              key={`${shot.url}-${i}`}
-              type="button"
-              className={i === idx ? "active" : ""}
-              onClick={() => setIdx(i)}
-              aria-label={`Screenshot ${i + 1}`}
-            >
-              <img src={shot.url} alt="" />
-            </button>
-          ))}
-          <button type="button" onClick={next} aria-label="Next" style={{ width: "auto", padding: "0 0.75rem" }}>
-            ›
-          </button>
+      {slots > 1 ? (
+        <div className="project-gallery-controls" role="group" aria-label="Gallery images">
+          <button type="button" className="btn btn-icon" onClick={() => step(-1)} aria-label="Previous image"><ArrowLeft size={18} strokeWidth={1.8} aria-hidden /></button>
+          <div className="project-gallery-thumbs">
+            {Array.from({ length: slots }, (_, index) => (
+              <button type="button" key={index} aria-label={`Gallery image ${index + 1}`} aria-pressed={index === active} onClick={() => setSelected(index)}>
+                {renderShot(index)}
+              </button>
+            ))}
+          </div>
+          <button type="button" className="btn btn-icon" onClick={() => step(1)} aria-label="Next image"><ArrowRight size={18} strokeWidth={1.8} aria-hidden /></button>
         </div>
       ) : null}
-      {lightbox ? (
-        <div className="lightbox" onClick={() => setLightbox(false)} role="dialog" aria-modal>
-          <button className="lightbox-close" type="button" aria-label="Close">
-            ×
-          </button>
-          <img
-            src={active.url}
-            alt={active.alt || "Expanded screenshot"}
-            onClick={(e) => e.stopPropagation()}
-          />
-        </div>
-      ) : null}
+      <dialog ref={dialog} className="project-gallery-dialog" aria-label={`${title} gallery`} onClose={() => trigger.current?.focus()}
+        onClick={(event) => { if (event.target === event.currentTarget) dialog.current?.close(); }}>
+        <button type="button" className="btn btn-icon" onClick={() => dialog.current?.close()} aria-label="Close gallery"><X size={20} strokeWidth={1.8} aria-hidden /></button>
+        <div className="project-gallery-stage">{renderShot(active)}</div>
+        {slots > 1 ? <div className="project-gallery-dialog-nav">
+          <button type="button" className="btn btn-icon" onClick={() => step(-1)} aria-label="Previous image"><ArrowLeft size={18} strokeWidth={1.8} aria-hidden /></button>
+          <span className="mono-label" aria-live="polite">{active + 1} / {slots}</span>
+          <button type="button" className="btn btn-icon" onClick={() => step(1)} aria-label="Next image"><ArrowRight size={18} strokeWidth={1.8} aria-hidden /></button>
+        </div> : null}
+      </dialog>
     </div>
   );
 }

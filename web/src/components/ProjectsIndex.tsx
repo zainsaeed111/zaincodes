@@ -5,24 +5,25 @@ import { useCallback, useMemo, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { ProjectCard, type WorkItem } from "@/components/WorkShowcase";
 import { Reveal } from "@/components/motion/Reveal";
+import { FolderSearch } from "lucide-react";
+import { orderGallery } from "@/lib/project-editorial";
 import {
   WORK_CONTEXTS,
   buildProjectsFilterHref,
-  buildShowcaseTree,
   canonicalizeTypeSlug,
   filterProjects,
   resolveCategory,
   shortTypeLabel,
-  unassignedProjects,
   type ProjectTypeRecord,
 } from "@/lib/project-taxonomy";
 
 type Props = {
   projects: WorkItem[];
   types?: ProjectTypeRecord[];
+  showSliderControls?: boolean;
 };
 
-export function ProjectsIndex({ projects, types = [] }: Props) {
+export function ProjectsIndex({ projects, types = [], showSliderControls = false }: Props) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -45,12 +46,10 @@ export function ProjectsIndex({ projects, types = [] }: Props) {
   }, [types, projects]);
 
   const filtered = useMemo(
-    () => filterProjects(projects, { group: group || null, type: type || null }),
+    () => orderGallery(filterProjects(projects, { group: group || null, type: type || null })),
     [projects, group, type],
   );
 
-  const tree = useMemo(() => buildShowcaseTree(filtered, catalog), [filtered, catalog]);
-  const orphan = useMemo(() => (!group && !type ? unassignedProjects(filtered) : []), [filtered, group, type]);
   const isFiltered = Boolean(group || type);
 
   const setFilter = useCallback(
@@ -85,7 +84,7 @@ export function ProjectsIndex({ projects, types = [] }: Props) {
     <div className="pg-grid pg-grid--gallery">
       {items.map((p, i) => (
         <Reveal key={p.slug} className="pg-grid-item" delay={Math.min(i * 0.03, 0.18)}>
-          <ProjectCard p={p} />
+          <ProjectCard p={p} showSliderControls={showSliderControls} />
         </Reveal>
       ))}
     </div>
@@ -100,8 +99,8 @@ export function ProjectsIndex({ projects, types = [] }: Props) {
               <p className="eyebrow">Portfolio</p>
               <h1 className="pg-page-title">Projects</h1>
               <p className="pg-lead">
-                Browse Client &amp; Company and Freelance &amp; Personal work, then refine by discipline. Filters stay
-                in the URL for sharing.
+                Filter across Personal, Freelance, Clients, and Organization (Kodex Technologies) work, then refine by
+                discipline. Filters stay in the URL for sharing.
               </p>
             </div>
           </header>
@@ -188,43 +187,13 @@ export function ProjectsIndex({ projects, types = [] }: Props) {
 
         {!filtered.length ? (
           <div className="pg-empty-state" role="status">
+            <FolderSearch size={32} strokeWidth={1.8} aria-hidden />
             <p>No published projects match this filter.</p>
             <button type="button" className="btn btn-secondary" onClick={clearFilters}>
-              View all projects
+              Clear filters
             </button>
           </div>
-        ) : isFiltered ? (
-          renderGrid(filtered)
-        ) : (
-          <>
-            {tree.map((ctx) => (
-              <section key={ctx.id} className="pg-chapter" aria-labelledby={`projects-ctx-${ctx.id}`}>
-                <Reveal>
-                  <header className="pg-chapter-head">
-                    <h2 id={`projects-ctx-${ctx.id}`}>{ctx.label}</h2>
-                    <p>
-                      {ctx.count === 1 ? "1 project" : `${ctx.count} projects`}
-                      {ctx.blurb ? ` · ${ctx.blurb}` : ""}
-                    </p>
-                  </header>
-                </Reveal>
-                {renderGrid(ctx.items)}
-              </section>
-            ))}
-
-            {orphan.length > 0 ? (
-              <section className="pg-chapter" aria-labelledby="projects-ctx-review">
-                <Reveal>
-                  <header className="pg-chapter-head">
-                    <h2 id="projects-ctx-review">Needs review</h2>
-                    <p>Listed in All Projects until a main group is assigned in admin.</p>
-                  </header>
-                </Reveal>
-                {renderGrid(orphan)}
-              </section>
-            ) : null}
-          </>
-        )}
+        ) : renderGrid(filtered)}
 
         <Reveal delay={0.1}>
           <p className="pg-footnote">

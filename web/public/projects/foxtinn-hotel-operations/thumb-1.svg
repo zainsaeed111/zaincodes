@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 750" role="img" aria-label="FoxtInn - screenshot placeholder">
+<style>:root{--stage:#161310;--ink:#f6f1e9;--muted:#b4aa9c;--line:#51483d;--signal:#ff6b2c}</style>
+<path fill="var(--stage)" d="M0 0h1200v750H0z"/>
+<path stroke="var(--line)" d="M64 92h1072M64 657h1072"/>
+<g fill="none" stroke="var(--line)" stroke-width="3"><rect x="102" y="135" width="996" height="460" rx="24"/><path d="M102 197h996m-951-31h12m20 0h12m20 0h12"/></g>
+<text x="64" y="63" fill="var(--muted)" font-family="monospace" font-size="26" letter-spacing="3">PROJECT MEDIA</text>
+<text x="1136" y="63" fill="var(--signal)" text-anchor="end" font-family="monospace" font-size="26" letter-spacing="3">01</text>
+<text x="600" y="390" fill="var(--ink)" text-anchor="middle" font-family="Sora,system-ui,sans-serif" font-size="55" font-weight="650"><tspan x="600" dy="0">FoxtInn</tspan></text>
+<text x="64" y="711" fill="var(--muted)" font-family="monospace" font-size="27">Thumbnail 1 - replace this file</text>
+</svg>

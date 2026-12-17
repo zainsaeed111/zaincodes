@@ -2,84 +2,97 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { BrandLogo } from "@/components/brand/BrandLogo";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
+import { Download, Menu, X } from "lucide-react";
+import { SocialGlyph } from "@/components/brand/SocialGlyph";
 
-const links = [
+const baseLinks = [
   { href: "/projects", label: "Work" },
-  { href: "/services/web-development", label: "Services" },
-  { href: "/blog", label: "Blog" },
-  { href: "/#about", label: "About" },
-  { href: "/#contact", label: "Contact" },
+  { href: "/services", label: "Services" },
+  { href: "/blog", label: "Blog", requiresPosts: true },
+  { href: "/about", label: "About" },
+  { href: "/contact", label: "Contact" },
 ];
 
-export function SiteHeader() {
+export function SiteHeader({
+  hasResume,
+  hasBlogPosts = false,
+  social = [],
+}: {
+  hasResume: boolean;
+  hasBlogPosts?: boolean;
+  social?: Array<{ name: string; url: string }>;
+}) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 12);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+  const toggle = useRef<HTMLButtonElement>(null);
+  const nav = useRef<HTMLElement>(null);
 
   useEffect(() => {
     setOpen(false);
   }, [pathname]);
 
-  // Avoid SSR/client mismatch when pathname is unresolved during prerender.
-  if (!mounted || pathname?.startsWith("/admin")) return null;
+  useEffect(() => {
+    if (open) nav.current?.querySelector("a")?.focus();
+  }, [open]);
+
+  if (pathname?.startsWith("/admin")) return null;
+
+  const links = baseLinks.filter((item) => !item.requiresPosts || hasBlogPosts);
 
   return (
-    <header className={`site-header ${scrolled ? "scrolled" : ""}`}>
+    <header
+      className="site-header"
+      onKeyDown={(event) => {
+        if (event.key === "Escape" && open) {
+          setOpen(false);
+          toggle.current?.focus();
+        }
+      }}
+    >
       <div className="container nav-row">
         <BrandLogo size="sm" />
-        <button
-          className="nav-toggle"
-          type="button"
-          aria-label="Menu"
-          aria-expanded={open}
-          onClick={() => setOpen((v) => !v)}
-        >
-          <span />
-          <span />
-        </button>
-        <nav className={`nav-links ${open ? "open" : ""}`}>
-          {links.map((l) => (
-            <Link
-              key={l.href}
-              href={l.href}
-              className={pathname === l.href ? "active" : ""}
-              onClick={() => setOpen(false)}
-            >
-              {l.label}
-            </Link>
-          ))}
-          <div className="nav-end">
-            <a className="btn-resume btn-resume-nav" href="/api/resume" onClick={() => setOpen(false)}>
-              <span className="btn-resume-icon" aria-hidden>
-                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8">
-                  <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Z" />
-                  <path d="M14 3v5h5" />
-                  <path d="M12 18v-6" />
-                  <path d="M9.5 15.5 12 18l2.5-2.5" />
-                </svg>
-              </span>
-              <span className="btn-resume-copy">
-                <strong>Resume</strong>
-              </span>
+        <nav ref={nav} id="site-navigation" aria-label="Main navigation" className={`nav-links ${open ? "open" : ""}`}>
+          {links.map(({ href, label }) => {
+            const active = pathname === href;
+            return (
+              <Link key={href} href={href} aria-current={active ? "page" : undefined} onClick={() => setOpen(false)}>
+                {label}
+              </Link>
+            );
+          })}
+          {hasResume ? (
+            <a className="nav-resume btn btn-secondary" href="/api/resume" onClick={() => setOpen(false)}>
+              <Download size={16} strokeWidth={1.8} aria-hidden />
+              Resume
             </a>
-            <ThemeToggle />
+          ) : null}
+          <div className="nav-social">
+            {social
+              .filter(({ url }) => /^https?:\/\//i.test(url))
+              .map(({ name, url }) => (
+                <a href={url} key={url} aria-label={name} target="_blank" rel="noopener noreferrer">
+                  <SocialGlyph name={name} />
+                </a>
+              ))}
           </div>
         </nav>
+        <div className="nav-controls">
+          <ThemeToggle />
+          <button
+            ref={toggle}
+            className="nav-toggle"
+            type="button"
+            aria-controls="site-navigation"
+            aria-expanded={open}
+            aria-label={open ? "Close menu" : "Open menu"}
+            onClick={() => setOpen((visible) => !visible)}
+          >
+            {open ? <X size={20} strokeWidth={1.8} aria-hidden /> : <Menu size={20} strokeWidth={1.8} aria-hidden />}
+          </button>
+        </div>
       </div>
     </header>
   );

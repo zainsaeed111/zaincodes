@@ -5,8 +5,8 @@ import { adminFetch } from "@/lib/admin-client";
 
 export function BlogTrafficPanel() {
   const [range, setRange] = useState("28d");
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- legacy admin API JSON, typed at boundaries
-  const [data, setData] = useState<any>(null);
+  type Integration = { connected: boolean; source: string; message: string };
+  const [data, setData] = useState<{ gsc: Integration; ga4: Integration } | null>(null);
 
   useEffect(() => {
     adminFetch(`/api/admin/integrations/analytics?range=${range}`).then(({ res, data: d }) => {
