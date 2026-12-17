@@ -13,7 +13,7 @@ import {
   skills,
   socialLinks,
 } from "@/db/schema";
-import { getHomeContent } from "@/lib/content";
+import { getHomeContentFresh as getHomeContent } from "@/lib/content";
 import { guardAdminRead, guardAdminWrite } from "@/lib/admin-guard";
 import { apiOk, handleRouteError, fromZodError } from "@/lib/http";
 

@@ -4,7 +4,7 @@ import { LegalPageShell } from "@/components/LegalPageShell";
 import { getHomeContent } from "@/lib/content";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 3600;
 
 export const metadata: Metadata = {
   title: "Privacy Policy",

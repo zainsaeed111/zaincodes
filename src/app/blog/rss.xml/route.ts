@@ -1,11 +1,11 @@
 import { SITE_URL } from "@/lib/site";
 import { listPublishedPosts } from "@/lib/blog/queries";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 3600;
 
 export async function GET() {
   const base = SITE_URL;
-  const { posts } = await listPublishedPosts({ limit: 50 });
+  const { posts } = await listPublishedPosts({ limit: 50 }).catch(() => ({ posts: [] }));
   if (posts.length === 0) {
     return new Response("Not found", { status: 404 });
   }

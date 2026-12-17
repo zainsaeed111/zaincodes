@@ -1,12 +1,10 @@
 import { NextResponse } from "next/server";
-import { checkDbHealth } from "@/db/client";
-
-export const dynamic = "force-dynamic";
-export const runtime = "nodejs";
 
 /**
- * Lightweight DB ping so Neon free compute does not stay cold for long.
- * Protected by CRON_SECRET when set (Vercel Cron sends Authorization: Bearer).
+ * Deprecated: this used to ping the DB to keep Neon warm, which burns the
+ * free monthly compute allowance. It now returns ok WITHOUT touching the
+ * database, so any external cron still calling it is harmless.
+ * Cold starts after scale-to-zero are only a few hundred ms.
  */
 export async function GET(request: Request) {
   const expected = process.env.CRON_SECRET?.trim();
@@ -16,15 +14,10 @@ export async function GET(request: Request) {
       return NextResponse.json({ ok: false, error: "unauthorized" }, { status: 401 });
     }
   }
-
-  const db = await checkDbHealth();
-  return NextResponse.json(
-    {
-      ok: db.ok,
-      keepAlive: true,
-      database: db.detail,
-      time: new Date().toISOString(),
-    },
-    { status: db.ok ? 200 : 503 },
-  );
+  return NextResponse.json({
+    ok: true,
+    keepAlive: false,
+    database: "not probed (Neon scale-to-zero preserved)",
+    time: new Date().toISOString(),
+  });
 }

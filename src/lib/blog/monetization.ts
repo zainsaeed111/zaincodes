@@ -1,5 +1,6 @@
 import { ensureSchema, getDb } from "@/db/client";
 import { siteSettings } from "@/db/schema";
+import { CACHE_TAGS, cachedPublic } from "@/lib/cache";
 
 export type MonetizationConfig = {
   enabled: boolean;
@@ -54,7 +55,7 @@ export function splitArticleForMidSlot(html: string): [string, string | null] {
   return [html, null];
 }
 
-export async function getMonetizationConfig(): Promise<MonetizationConfig> {
+async function getMonetizationConfigUncached(): Promise<MonetizationConfig> {
   const envClient = process.env.NEXT_PUBLIC_ADSENSE_CLIENT_ID?.trim() || null;
   try {
     await ensureSchema();
@@ -85,3 +86,5 @@ export async function getMonetizationConfig(): Promise<MonetizationConfig> {
     };
   }
 }
+
+export const getMonetizationConfig = cachedPublic(getMonetizationConfigUncached, "monetization-config", [CACHE_TAGS.monetization, CACHE_TAGS.site]);

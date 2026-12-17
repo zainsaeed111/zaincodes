@@ -5,6 +5,7 @@ import { ensureSchema, getDb } from "@/db/client";
 import { blogCategories, blogPosts, blogTags } from "@/db/schema";
 import { isSlugTaken, normalizePostPayload, saveRevision, syncPostTags } from "@/lib/blog/admin";
 import { revalidateBlogSurfaces } from "@/lib/blog/revalidate";
+import { promoteDueScheduledPosts } from "@/lib/blog/queries";
 import { runBlogSeoChecklist } from "@/lib/blog/seo-check";
 import { guardAdminRead, guardAdminWrite } from "@/lib/admin-guard";
 import { apiError, apiOk, fromZodError, handleRouteError } from "@/lib/http";
@@ -34,7 +35,7 @@ export async function GET(req: NextRequest) {
   try {
     const { error } = await guardAdminRead(req);
     if (error) return error;
-    await ensureSchema();
+    await promoteDueScheduledPosts();
     const db = getDb();
     const posts = await db
       .select({
