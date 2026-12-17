@@ -138,6 +138,38 @@ export function slugify(input: string): string {
     .toLowerCase()
     .trim()
     .replace(/[^a-z0-9]+/g, "-")
-    .replace(/(^-|-$)/g, "")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 160)
+    .replace(/-+$/g, "");
+}
+
+/**
+ * Normalize a slug WHILE TYPING. Unlike slugify(), this keeps a single
+ * trailing hyphen so typing "my-post" works keystroke by keystroke
+ * (slugify() strips the trailing "-" and the next character joins the
+ * previous word). Finalize with slugify() on blur/save.
+ */
+export function normalizeSlugInput(input: string): string {
+  return input
+    .toLowerCase()
+    .replace(/[^a-z0-9-]+/g, "-")
+    .replace(/-{2,}/g, "-")
+    .replace(/^-+/, "")
     .slice(0, 160);
+}
+
+/**
+ * Validate/normalize a link URL from the editor.
+ * Allows internal paths (/contact), anchors (#section), mailto:/tel:,
+ * and http(s) URLs; bare domains get https://. Returns null if unsafe.
+ */
+export function normalizeLinkUrl(raw: string): string | null {
+  const url = String(raw || "").trim();
+  if (!url) return null;
+  if (/^(javascript|data|vbscript):/i.test(url)) return null;
+  if (url.startsWith("/") || url.startsWith("#")) return url;
+  if (/^(mailto|tel):/i.test(url)) return url;
+  if (/^https?:\/\//i.test(url)) return url;
+  if (/^[a-z0-9-]+(\.[a-z0-9-]+)+([/?#].*)?$/i.test(url)) return `https://${url}`;
+  return null;
 }

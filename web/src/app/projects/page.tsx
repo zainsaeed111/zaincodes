@@ -15,7 +15,7 @@ export async function generateMetadata({ searchParams }: { searchParams: Search 
   const hasFilter = Boolean(group || type);
   // Filtered gallery URLs are shareable UX; keep a single indexable /projects canonical.
   return {
-    title: hasFilter ? "Projects (filtered) — ZainCodes" : "Projects — ZainCodes",
+    title: hasFilter ? "Projects (filtered)" : "Projects",
     description: "Browse Client & Company and Freelance & Personal case studies by Web, Mobile, Full-Stack, AI, and more.",
     alternates: { canonical: "/projects" },
     robots: hasFilter ? { index: false, follow: true } : { index: true, follow: true },

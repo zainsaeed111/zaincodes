@@ -31,7 +31,7 @@ function getWebRoot() {
   return path.resolve(__dirname, "..", "..");
 }
 
-export function useExternalPostgres() {
+export function hasExternalPostgres() {
   return Boolean(process.env.DATABASE_URL?.trim());
 }
 
@@ -92,7 +92,7 @@ export async function ensurePostgresFromBindings() {
 
 export function getDb(): AppDb {
   if (!globalForDb.db) {
-    if (useExternalPostgres()) {
+    if (hasExternalPostgres()) {
       globalForDb.db = drizzleNeon(getNeonSql(), { schema }) as AppDb;
     } else {
       globalForDb.db = drizzlePglite(getPGlite(), { schema }) as AppDb;
@@ -102,7 +102,7 @@ export function getDb(): AppDb {
 }
 
 function getMigrator(): Migrator {
-  if (useExternalPostgres()) {
+  if (hasExternalPostgres()) {
     const sql = getNeonSql();
     return {
       async exec(text: string) {
@@ -148,7 +148,7 @@ export async function checkDbHealth(): Promise<{ ok: boolean; detail: string }> 
     if (!r.rows.length) return { ok: false, detail: "empty health result" };
     return {
       ok: true,
-      detail: useExternalPostgres() ? "postgres" : "pglite",
+      detail: hasExternalPostgres() ? "postgres" : "pglite",
     };
   } catch (err) {
     return { ok: false, detail: err instanceof Error ? err.message : "db health failed" };
