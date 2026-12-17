@@ -33,7 +33,7 @@ jobs:
       # CI-only dummy values so the build never needs production secrets.
       # The app falls back to a local PGlite database when DATABASE_URL is unset.
       AUTH_SECRET: ci-only-dummy-secret-not-for-production
-      NEXT_PUBLIC_SITE_URL: https://zaincodes.tech
+      NEXT_PUBLIC_SITE_URL: https://www.zaincodes.tech
       PGLITE_DATA_DIR: .data/ci-pglite
       STORAGE_DRIVER: local
     steps:
