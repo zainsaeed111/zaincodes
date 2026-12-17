@@ -11,12 +11,15 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const { category } = await listPublishedPosts({ categorySlug: slug, limit: 1 });
+  const { category, total } = await listPublishedPosts({ categorySlug: slug, limit: 1 });
   if (!category) return { title: "Category" };
   return {
     title: `${category.name} — Blog`,
     description: `Articles in ${category.name} from ZainCodes.`,
     alternates: { canonical: `/blog/category/${slug}` },
+    // Empty categories stay reachable (no 404) but out of search indexes
+    // until they have published articles.
+    robots: total > 0 ? undefined : { index: false, follow: true },
   };
 }
 
@@ -45,7 +48,16 @@ export default async function BlogCategoryPage({
           </div>
         </div>
         {!posts.length ? (
-          <p className="muted">No published articles in this category yet.</p>
+          <div className="blog-empty-state">
+            <h2>Coming soon</h2>
+            <p>
+              No published articles in {category.name} yet. New writing is on the way —
+              browse the latest articles in the meantime.
+            </p>
+            <Link className="btn" href="/blog">
+              Browse all articles
+            </Link>
+          </div>
         ) : (
           <div className="blog-card-grid">
             {posts.map((post) => (

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { adminFetch } from "@/lib/admin-client";
 
 export function BlogSetupPanel() {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- legacy admin API JSON, typed at boundaries
   const [data, setData] = useState<any>(null);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");

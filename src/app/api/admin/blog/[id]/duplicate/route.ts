@@ -18,7 +18,7 @@ export async function POST(req: NextRequest, context: { params: Promise<{ id: st
     const [source] = await db.select().from(blogPosts).where(eq(blogPosts.id, id)).limit(1);
     if (!source) return apiError("NOT_FOUND", "Post not found.");
 
-    let base = `${source.slug}-copy`;
+    const base = `${source.slug}-copy`;
     let slug = slugify(base);
     let n = 2;
     while (await isSlugTaken(slug)) {

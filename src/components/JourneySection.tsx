@@ -49,7 +49,7 @@ function responsibility(e: Experience) {
 
 function parseEducation(e: Education) {
   const degree = (e.degree || "").trim();
-  let raw = (e.school || "").trim();
+  const raw = (e.school || "").trim();
   let dates = [e.startDate, e.endDate].filter(Boolean).join(" – ");
   let location = "";
   let institution = raw;

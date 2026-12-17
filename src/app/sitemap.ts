@@ -42,11 +42,23 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       url: `${base}/blog/${p.slug}`,
       lastModified: p.updatedAt || p.publishedAt || new Date(),
     }));
-    const cats = await db.select({ slug: blogCategories.slug }).from(blogCategories);
-    categoryRoutes = cats.map((c) => ({
-      url: `${base}/blog/category/${c.slug}`,
-      lastModified: new Date(),
-    }));
+    const cats = await db.select({ id: blogCategories.id, slug: blogCategories.slug }).from(blogCategories);
+    const usedCategoryIds = new Set(
+      (
+        await db
+          .select({ categoryId: blogPosts.categoryId })
+          .from(blogPosts)
+          .where(eq(blogPosts.status, "published"))
+      )
+        .map((r) => r.categoryId)
+        .filter((id): id is number => id != null),
+    );
+    categoryRoutes = cats
+      .filter((c) => usedCategoryIds.has(c.id))
+      .map((c) => ({
+        url: `${base}/blog/category/${c.slug}`,
+        lastModified: new Date(),
+      }));
   } catch {
     // ignore during build without DB
   }

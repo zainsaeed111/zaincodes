@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { Reveal } from "@/components/motion/Reveal";
 
 type Props = {
@@ -67,10 +68,10 @@ export function AboutSection({
             ) : null}
 
             <div className="about-cta-row">
-              <a className="about-cta-inline" href="/#contact">
+              <Link className="about-cta-inline" href="/#contact">
                 Start a conversation
                 <em aria-hidden>→</em>
-              </a>
+              </Link>
               {hasResume ? (
                 <a className="btn-resume" href="/api/resume" target="_blank" rel="noopener noreferrer">
                   <span className="btn-resume-icon" aria-hidden>

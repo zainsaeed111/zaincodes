@@ -5,6 +5,7 @@ import { adminFetch } from "@/lib/admin-client";
 
 export function BlogTrafficPanel() {
   const [range, setRange] = useState("28d");
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- legacy admin API JSON, typed at boundaries
   const [data, setData] = useState<any>(null);
 
   useEffect(() => {
