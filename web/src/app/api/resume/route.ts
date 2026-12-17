@@ -3,6 +3,7 @@ import { ensureSchema, getDb } from "@/db/client";
 import { resumeAssets } from "@/db/schema";
 import { apiError, handleRouteError } from "@/lib/http";
 import { getStorage } from "@/lib/storage";
+import { readMediaFromDb } from "@/lib/storage/db-media";
 
 export async function GET() {
   try {
@@ -18,7 +19,10 @@ export async function GET() {
       return apiError("NOT_FOUND", "No published resume uploaded yet.");
     }
 
-    const file = await getStorage().read(current.storageKey);
+    // Local disk is wiped on redeploy; fall back to the DB bytea copy.
+    const file =
+      (await getStorage().read(current.storageKey).catch(() => null)) ??
+      (await readMediaFromDb(current.storageKey));
     if (!file) {
       return apiError("NOT_FOUND", "Resume file missing from storage.");
     }

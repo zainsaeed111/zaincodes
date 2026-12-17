@@ -18,8 +18,27 @@ const MIME_BY_EXT: Record<string, string> = {
 };
 
 function uploadsRoot() {
-  const root = path.join(getWebRoot(), ".data", "uploads");
-  return root;
+  // STORAGE_LOCAL_DIR (absolute) points uploads at a persistent directory
+  // OUTSIDE the deploy/app directory, which Hostinger replaces on every
+  // redeploy. Without it we fall back to <app>/.data/uploads — convenient
+  // locally, but NOT durable in production (DB bytea copy covers that).
+  const configured = process.env.STORAGE_LOCAL_DIR?.trim();
+  if (configured && path.isAbsolute(configured)) return configured;
+  return path.join(getWebRoot(), ".data", "uploads");
+}
+
+export function hasPersistentLocalDir() {
+  const configured = process.env.STORAGE_LOCAL_DIR?.trim();
+  return Boolean(configured && path.isAbsolute(configured));
+}
+
+export function isValidStorageKey(key: string): boolean {
+  try {
+    assertSafeKey(key);
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 function sanitizeFilename(name: string) {

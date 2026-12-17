@@ -1,6 +1,7 @@
 import { relations } from "drizzle-orm";
 import {
   boolean,
+  customType,
   integer,
   jsonb,
   pgTable,
@@ -379,6 +380,12 @@ export const resumeAssets = pgTable("resume_assets", {
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
 });
 
+const bytea = customType<{ data: Buffer; driverData: Buffer }>({
+  dataType() {
+    return "bytea";
+  },
+});
+
 export const mediaAssets = pgTable("media_assets", {
   id: serial("id").primaryKey(),
   storageKey: text("storage_key").notNull().unique(),
@@ -386,6 +393,11 @@ export const mediaAssets = pgTable("media_assets", {
   mimeType: text("mime_type").notNull(),
   bytes: integer("bytes").notNull().default(0),
   kind: text("kind").notNull(), // resume | project | blog | brand
+  // Durable copy of the (compressed) upload bytes when storage is local:
+  // Hostinger redeploys replace the app directory, wiping .data/uploads,
+  // so local-disk-only media breaks after every deploy. Null for
+  // S3/R2-backed rows, videos, and rows created before this column.
+  data: bytea("data"),
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
 });
 

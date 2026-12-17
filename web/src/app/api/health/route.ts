@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { SCHEMA_VERSION, hasExternalPostgres } from "@/db/client";
-import { storageDriverName } from "@/lib/storage";
+import { storageDriverName, storageIsDurable } from "@/lib/storage";
 
 /**
  * Liveness only — deliberately does NOT touch the database.
@@ -19,10 +19,12 @@ export async function GET() {
     },
     storage: {
       driver: storage,
-      durable: storage === "s3" || storage === "r2",
+      // Local disk inside the deploy dir is wiped on redeploy; uploads
+      // also keep a DB bytea copy, so media survives either way.
+      durable: storageIsDurable(),
+      dbFallback: true,
     },
-    productionPersistenceReady:
-      hasExternalPostgres() && (storage === "s3" || storage === "r2"),
+    productionPersistenceReady: hasExternalPostgres(),
     siteUrl: process.env.NEXT_PUBLIC_SITE_URL || null,
     time: new Date().toISOString(),
   });

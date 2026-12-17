@@ -8,6 +8,8 @@ import { rateLimit } from "@/lib/rate-limit";
 import { ALLOWED_UPLOADS, getStorage, isPdfBuffer, type StorageKind } from "@/lib/storage";
 import { eq } from "drizzle-orm";
 import { compressUploadedImage } from "@/lib/images/compress";
+import { shouldStoreMediaInDb } from "@/lib/storage/db-media";
+import { storageDriverName } from "@/lib/storage";
 
 const kindSchema = z.enum(["resumes", "projects", "blog", "brand"]);
 
@@ -70,6 +72,10 @@ export async function POST(req: NextRequest) {
       mimeType: stored.mimeType,
       bytes: stored.bytes,
       kind,
+      // Durable copy: local disk is wiped on Hostinger redeploy.
+      data: shouldStoreMediaInDb(storageDriverName(), optimized.mimeType, optimized.data.byteLength)
+        ? optimized.data
+        : null,
     });
 
     if (kind === "resumes") {
