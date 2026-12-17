@@ -3,6 +3,7 @@ import { revalidatePath } from "next/cache";
 /** Invalidate public blog surfaces after CMS mutations (no redeploy required). */
 export function revalidateBlogSurfaces(slug?: string | null, categorySlug?: string | null) {
   try {
+    revalidatePath("/"); // homepage Latest articles
     revalidatePath("/blog");
     revalidatePath("/blog/rss.xml");
     revalidatePath("/sitemap.xml");

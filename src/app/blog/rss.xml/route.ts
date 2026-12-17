@@ -1,10 +1,14 @@
+import { SITE_URL } from "@/lib/site";
 import { listPublishedPosts } from "@/lib/blog/queries";
 
 export const dynamic = "force-dynamic";
 
 export async function GET() {
-  const base = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3001";
+  const base = SITE_URL;
   const { posts } = await listPublishedPosts({ limit: 50 });
+  if (posts.length === 0) {
+    return new Response("Not found", { status: 404 });
+  }
   const items = posts
     .map(
       (p) => `
@@ -23,7 +27,7 @@ export async function GET() {
   <channel>
     <title>ZainCodes Blog</title>
     <link>${base}/blog</link>
-    <description>AI, software engineering, and modern development.</description>
+    <description>Articles on Android, Flutter and web development.</description>
     ${items}
   </channel>
 </rss>`;

@@ -1,94 +1,66 @@
-"use client";
-
 import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
 import { Reveal } from "@/components/motion/Reveal";
 
-type Props = {
-  introTitle?: string | null;
-  introText?: string | null;
-  location?: string | null;
-  experienceSummary?: string | null;
-  educationSummary?: string | null;
-  company?: string | null;
-  years?: number | null;
-  productsShipped?: number | null;
-  hasResume?: boolean;
-};
+const primaryBio =
+  "I am Zain Saeed, a Software Engineer specializing in mobile application development (Flutter for cross-platform & Android Kotlin for native) alongside full-stack product engineering. Since September 2022, I have worked at Kodex Technologies shipping production apps across education, hospitality, fintech, healthcare, and e-commerce.";
+
+const secondaryBio =
+  "Beyond mobile clients, I build complete micro-SaaS products, web admin backends, REST APIs, payment workflows, and AI-powered product features. Every release is backed by manual architecture review and automated CI testing. Available remotely worldwide.";
 
 export function AboutSection({
-  introTitle,
   introText,
-  location,
-  experienceSummary,
-  educationSummary,
   company,
-  years,
-  productsShipped,
+  location,
   hasResume,
-}: Props) {
-  const biography =
-    introText ||
-    "I design and ship web platforms, full-stack systems, and mobile applications with clean architecture and careful craft.";
-
-  const creds: Array<{ label: string; value: string }> = [];
-  if (experienceSummary) creds.push({ label: "Focus", value: experienceSummary });
-  if (educationSummary) creds.push({ label: "Education", value: educationSummary });
-  if (company) creds.push({ label: "Studio", value: company });
-  if (years && years > 0) creds.push({ label: "Experience", value: `${years}+ years` });
-  if (productsShipped && productsShipped > 0) {
-    creds.push({ label: "Shipped", value: `${productsShipped}+ products` });
-  }
+}: {
+  introText?: string | null;
+  company?: string | null;
+  location?: string | null;
+  hasResume: boolean;
+}) {
+  const normalized = introText?.trim() || "";
+  const isLegacy = normalized.startsWith("Mobile Application Developer with 3+ years of experience");
+  const paragraphs = !normalized || isLegacy ? [primaryBio, secondaryBio] : normalized.split(/\n{2,}/);
 
   return (
-    <section className="section about-section" id="about">
-      <div className="container about-editorial">
-        <Reveal>
-          <div className="about-editorial-left">
-            <p className="eyebrow">About</p>
-            <h2>{introTitle || "Building products people can trust"}</h2>
-            {location ? <p className="about-location">{location}</p> : null}
-          </div>
-        </Reveal>
-
-        <Reveal delay={0.08}>
-          <div className="about-editorial-right">
-            <p className="about-lead">{biography}</p>
-
-            {creds.length ? (
-              <Reveal delay={0.12}>
-                <dl className="about-cred">
-                  {creds.slice(0, 4).map((item) => (
-                    <div key={item.label} className="about-cred-item">
-                      <dt>{item.label}</dt>
-                      <dd>{item.value}</dd>
-                    </div>
-                  ))}
-                </dl>
-              </Reveal>
-            ) : null}
-
-            <div className="about-cta-row">
-              <Link className="about-cta-inline" href="/#contact">
-                Start a conversation
-                <em aria-hidden>→</em>
-              </Link>
-              {hasResume ? (
-                <a className="btn-resume" href="/api/resume" target="_blank" rel="noopener noreferrer">
-                  <span className="btn-resume-icon" aria-hidden>
-                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8">
-                      <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Z" />
-                      <path d="M14 3v5h5" />
-                      <path d="M12 18v-6" />
-                      <path d="M9.5 15.5 12 18l2.5-2.5" />
-                    </svg>
-                  </span>
-                  <span className="btn-resume-copy">
-                    <strong>Download resume</strong>
-                    <small>PDF · curated experience</small>
-                  </span>
-                </a>
-              ) : null}
+    <section className="home-section" id="about" aria-labelledby="about-title">
+      <div className="container about-pull">
+        <div className="home-section-head">
+          <p className="mono-label">About</p>
+          <h2 id="about-title">Mobile &amp; full-stack product engineering</h2>
+        </div>
+        <Reveal className="home-section-copy" y={14}>
+          <p className="about-pullquote">{paragraphs[0]}</p>
+          {paragraphs.slice(1).map((paragraph) => (
+            <p key={paragraph}>{paragraph}</p>
+          ))}
+          <dl className="about-facts">
+            <div>
+              <dt className="mono-label">Availability</dt>
+              <dd>{location || "Available Remotely (Worldwide)"}</dd>
             </div>
+            <div>
+              <dt className="mono-label">Role</dt>
+              <dd>Full-Stack &amp; Mobile App Developer (Flutter · Android Kotlin) · {company?.split(",")[0] || "Kodex Technologies"}</dd>
+            </div>
+            <div>
+              <dt className="mono-label">Education</dt>
+              <dd>BS Computer Science, Superior University, 2019–2023</dd>
+            </div>
+          </dl>
+          <div className="home-actions tw:flex tw:flex-wrap tw:items-center tw:gap-x-4 tw:gap-y-2">
+            {hasResume ? (
+              <a className="text-link" href="/api/resume">
+                Download resume <span aria-hidden>↗</span>
+              </a>
+            ) : null}
+            <Link className="text-link" href="/about">
+              More about me <ArrowUpRight size={16} strokeWidth={1.8} aria-hidden />
+            </Link>
+            <Link className="text-link" href="/contact">
+              Discuss your project <ArrowUpRight size={16} strokeWidth={1.8} aria-hidden />
+            </Link>
           </div>
         </Reveal>
       </div>

@@ -90,7 +90,7 @@ describe("database integrity", () => {
       const sample = rows.find((r) => r.slug === "campus-insight-ii-skans");
       if (sample) {
         expect(sample.problem).toBeTruthy();
-        expect(sample.githubLink).toBeTruthy();
+        expect(sample.playStoreLink).toBeTruthy();
       }
     }
     expect(fs.existsSync(getDataDir())).toBe(true);

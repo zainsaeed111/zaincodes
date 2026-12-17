@@ -4,8 +4,12 @@ import { useCallback, useEffect, useState } from "react";
 import { adminFetch } from "@/lib/admin-client";
 
 export function BlogSetupPanel() {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- legacy admin API JSON, typed at boundaries
-  const [data, setData] = useState<any>(null);
+  const [data, setData] = useState<{
+    checklist: Record<string, boolean>;
+    gsc: { connected: boolean; nextStep: string; status: string };
+    ga4: { connected: boolean; nextStep: string; status: string };
+    monetization: { enabled: boolean };
+  } | null>(null);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [enabled, setEnabled] = useState(false);
@@ -46,7 +50,11 @@ export function BlogSetupPanel() {
       setNotice(d.error?.message || "Could not save monetization settings");
       return;
     }
-    setNotice(enabled ? "Monetization enabled (ads stay off until you wire AdSense tags)." : "Monetization kept disabled.");
+    setNotice(
+      enabled
+        ? "Monetization enabled — AdSense script and /ads.txt active once a valid ca-pub ID is saved."
+        : "Monetization kept disabled.",
+    );
     load();
   }
 
@@ -72,8 +80,10 @@ export function BlogSetupPanel() {
     { label: "Analytics dashboard ready", ok: data.checklist.analyticsDashboard },
     {
       label: "Monetization",
-      ok: false,
-      detail: data.monetization.enabled ? "Enabled" : "Disabled by default (safe)",
+      ok: Boolean(data.monetization.enabled),
+      detail: data.monetization.enabled
+        ? "Enabled (AdSense + /ads.txt active)"
+        : "Disabled by default (safe)",
     },
   ];
 

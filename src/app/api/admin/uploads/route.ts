@@ -7,6 +7,7 @@ import { apiError, apiOk, handleRouteError } from "@/lib/http";
 import { rateLimit } from "@/lib/rate-limit";
 import { ALLOWED_UPLOADS, getStorage, isPdfBuffer, type StorageKind } from "@/lib/storage";
 import { eq } from "drizzle-orm";
+import { compressUploadedImage } from "@/lib/images/compress";
 
 const kindSchema = z.enum(["resumes", "projects", "blog", "brand"]);
 
@@ -53,8 +54,13 @@ export async function POST(req: NextRequest) {
       return apiError("VALIDATION_ERROR", "Resume must be a valid PDF (magic bytes).");
     }
 
+    // Always optimize raster images server-side (free, in-process):
+    // resize + WebP + metadata strip. SVG/GIF/PDF/video pass through,
+    // and any compression failure falls back to the original file.
+    const optimized = await compressUploadedImage(kind, file.name || "upload.bin", buffer, file.type);
+
     const storage = getStorage();
-    const stored = await storage.put(kind, file.name || "upload.bin", buffer, file.type);
+    const stored = await storage.put(kind, optimized.filename, optimized.data, optimized.mimeType);
 
     await ensureSchema();
     const db = getDb();
@@ -87,6 +93,8 @@ export async function POST(req: NextRequest) {
           bytes: stored.bytes,
           mimeType: stored.mimeType,
           kind,
+          optimized: optimized.optimized,
+          originalBytes: optimized.originalBytes,
         },
         resume: {
           id: resume.id,
@@ -104,6 +112,8 @@ export async function POST(req: NextRequest) {
         bytes: stored.bytes,
         mimeType: stored.mimeType,
         kind,
+        optimized: optimized.optimized,
+        originalBytes: optimized.originalBytes,
       },
     });
   } catch (err) {

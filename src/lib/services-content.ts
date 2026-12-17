@@ -1,149 +1,199 @@
+export const SERVICE_ORDER = [
+  "android-app-development",
+  "flutter-app-development",
+  "react-native-development",
+  "web-app-development",
+  "app-maintenance",
+] as const;
+
 export type ServicePage = {
   slug: string;
   title: string;
+  metaTitle: string;
   summary: string;
   intent: string;
+  scope: string[];
   body: string[];
+  process: string[];
+  relatedSlugs: string[];
   faqs: Array<{ q: string; a: string }>;
 };
 
 export const SERVICE_PAGES: ServicePage[] = [
   {
-    slug: "web-development",
-    title: "Web Development",
-    summary: "Custom websites and web applications with maintainable architecture and clear UX.",
-    intent: "Teams searching for web development partners who ship production-ready interfaces.",
-    body: [
-      "ZainCodes designs and builds web products that feel intentional: information hierarchy, performance budgets, and code that a team can extend.",
-      "Engagements typically cover marketing sites, dashboards, and customer-facing web apps using modern React ecosystems — with accessibility and SEO as part of delivery, not afterthoughts.",
-      "You get a documented component structure, responsive layouts, and a path from design intent to deployable builds.",
+    slug: "android-app-development",
+    title: "Native Android Development",
+    metaTitle: "Freelance Android Developer | Zain Saeed",
+    summary:
+      "Build and improve Android apps using Kotlin and Java, with API integration, maintainable architecture and offline functionality. I can help extend an existing app or implement a defined feature.",
+    intent: "Teams and founders looking for a freelance Android or Kotlin developer.",
+    scope: [
+      "Kotlin & Java feature development and legacy module maintenance",
+      "MVVM architecture with Hilt dependency injection and Retrofit networking",
+      "Offline content sync, background scheduling with WorkManager and local persistence",
+      "Play Store release readiness and production issue investigation",
     ],
+    body: [
+      "Native Android development is my core specialization. I build and maintain production Android applications using Kotlin and Java with structured MVVM architecture, Hilt dependency injection and Retrofit REST API integration.",
+      "Whether you are extending an established product or shipping a defined milestone, my focus is reliable device behavior, clean API contracts and offline resilience where connectivity drops.",
+      "Relevant production work includes SKANS Campus Insight (10K+ Google Play downloads) and Raabett (PayLink) (1K+ Google Play downloads).",
+    ],
+    process: [
+      "Review existing repository, API contracts and target Android devices.",
+      "Scope a focused milestone with clear acceptance criteria.",
+      "Implement features with manual code review and verified builds.",
+    ],
+    relatedSlugs: ["campus-insight-ii-skans", "rabbet-paylink-fintech"],
     faqs: [
       {
-        q: "Do you rebuild existing sites?",
-        a: "Yes — migrations from older stacks are common, with content preservation and staged cutovers.",
+        q: "Can you join an existing Kotlin or Java Android codebase?",
+        a: "Yes. I regularly work in existing repositories using Kotlin and Java, extending features and stabilizing flows without unnecessary rewrites.",
       },
       {
-        q: "Can you work with our designer?",
-        a: "Absolutely. Design systems and Figma handoff are welcome; we also refine UX when needed.",
+        q: "Which Android libraries and patterns do you use?",
+        a: "My confirmed production stack includes Kotlin, Java, MVVM, Hilt, Retrofit, Media3 ExoPlayer and WorkManager.",
+      },
+      {
+        q: "Are you available for remote contracts across time zones?",
+        a: "Yes. I am based in Lahore, Pakistan and collaborate remotely with teams in the US, UK, UAE and Europe.",
       },
     ],
   },
   {
-    slug: "full-stack-development",
-    title: "Full Stack Development",
-    summary: "End-to-end systems: APIs, data, auth, and interfaces that operate as one product.",
-    intent: "Buyers looking for full stack development spanning backend services and polished clients.",
-    body: [
-      "Full-stack work at ZainCodes means coherent contracts between UI and API, reliable authentication, and data models that match real workflows.",
-      "Typical deliveries include REST services, admin portals, realtime updates where useful, and operational basics like validation, logging, and role-aware access.",
-      "The goal is a shippable system — not disconnected frontend and backend demos.",
+    slug: "flutter-app-development",
+    title: "Flutter App Development",
+    metaTitle: "Flutter App Development Services | Zain Saeed",
+    summary:
+      "Develop cross-platform mobile features, marketplace workflows and responsive interfaces using Flutter and Dart. My experience includes GetX, Riverpod, Provider and Stripe workflows.",
+    intent: "Startups and product teams seeking Flutter app development services.",
+    scope: [
+      "Cross-platform mobile UI and marketplace workflows in Flutter and Dart",
+      "State management with GetX, Riverpod or Provider following Clean Architecture",
+      "REST API integration with Dio and structured navigation with go_router",
+      "In-app Stripe payment workflows for booking and marketplace products",
     ],
+    body: [
+      "I develop cross-platform Flutter applications using Dart, focusing on responsive interfaces, predictable state management and reliable API communication via Dio.",
+      "Depending on your existing codebase, I work comfortably with GetX, Riverpod or Provider and Clean Architecture patterns, as well as go_router navigation and Stripe payment flows.",
+      "Relevant work includes BabySOS (an iOS childcare marketplace on the App Store with Stripe integration) and FoxtServe (a multi-role property services platform).",
+    ],
+    process: [
+      "Align on your current state management setup (GetX, Riverpod or Provider) and API specs.",
+      "Build responsive screens and wire REST and payment workflows.",
+      "Verify behavior across target iOS and Android devices before handoff.",
+    ],
+    relatedSlugs: ["baby-sos-childcare", "foxtserve", "jkl-therapy-medical"],
     faqs: [
       {
-        q: "Which backends do you use?",
-        a: "Node/Express or Spring Boot are common; we choose based on your existing stack and team skills.",
+        q: "Which Flutter state management libraries have you used in production?",
+        a: "I have worked with GetX, Riverpod and Provider across marketplace, healthcare and service applications.",
       },
       {
-        q: "Do you handle deployment?",
-        a: "We prepare production builds and can collaborate on Vercel, containers, or your preferred host.",
+        q: "Have you implemented payment workflows in Flutter?",
+        a: "Yes. On BabySOS, I contributed to Stripe payment workflows alongside marketplace booking flows using GetX and MVVM.",
       },
     ],
   },
   {
-    slug: "mobile-app-development",
-    title: "Mobile App Development",
-    summary: "Android and Flutter applications from architecture through release readiness.",
-    intent: "Organizations seeking mobile app development with store-aware delivery.",
-    body: [
-      "Mobile products need offline thinking, battery-aware networking, and UI that holds up on real devices — not just emulators.",
-      "ZainCodes ships native Android (Kotlin/Java) and cross-platform Flutter apps with clean architecture patterns, API integration, and release hygiene.",
-      "Case studies on this site show published and client apps across fintech, education, health, and operations.",
+    slug: "react-native-development",
+    title: "React Native Development",
+    metaTitle: "React Native Expo Developer | Zain Saeed",
+    summary:
+      "Build mobile features and API-connected interfaces using React Native, Expo and TypeScript.",
+    intent: "Product teams hiring a React Native and Expo developer for mobile workflows.",
+    scope: [
+      "Cross-platform feature delivery with React Native, Expo and TypeScript",
+      "API-connected operational dashboards, schedules and staff workflows",
+      "Consistent behavior across Android and iOS builds",
     ],
+    body: [
+      "I contribute mobile features and API-connected user interfaces using React Native, Expo and TypeScript.",
+      "This fits teams maintaining a TypeScript codebase across mobile and web who want practical feature delivery connected to live operational backends.",
+      "Relevant work includes FoxtInn, a hospitality operations platform published across Google Play, the Apple App Store and the web.",
+    ],
+    process: [
+      "Inspect the Expo / React Native project structure and TypeScript types.",
+      "Deliver scoped screens and API integrations with manual code review.",
+      "Test mobile flows on Android and iOS targets.",
+    ],
+    relatedSlugs: ["foxtinn-hotel-operations"],
     faqs: [
       {
-        q: "Native or Flutter?",
-        a: "We help you choose: native when platform depth matters; Flutter when shared UI velocity is the priority.",
+        q: "Do you work with Expo managed workflows?",
+        a: "Yes. My React Native work includes Expo and TypeScript in production hospitality workflows.",
       },
       {
-        q: "Do you submit to Play Store?",
-        a: "Yes — packaging, signing guidance, and store listing support are part of mobile delivery.",
+        q: "Can you connect React Native screens to our existing web backend?",
+        a: "Yes. I integrate mobile interfaces with REST APIs and real-time operational workflows.",
       },
     ],
   },
   {
-    slug: "custom-software-development",
-    title: "Custom Software Development",
-    summary: "Tailored software shaped around your workflows, integrations, and operational constraints.",
-    intent: "Teams seeking custom software development beyond off-the-shelf tools.",
-    body: [
-      "Custom software at ZainCodes starts from real processes: the data that matters, the roles involved, and the integrations that already exist.",
-      "Engagements may include internal tools, workflow systems, admin portals, and productized services — with clear boundaries and maintainable code.",
-      "Delivery focuses on usable software, not speculative platforms. Scope stays honest to the problem.",
+    slug: "web-app-development",
+    title: "Web and SaaS Development",
+    metaTitle: "React & Next.js SaaS Developer | Zain Saeed",
+    summary:
+      "Develop responsive web interfaces and multi-role business workflows using React, Next.js and Cloudflare technologies.",
+    intent: "Founders and businesses building React, Next.js or Cloudflare-backed SaaS interfaces.",
+    scope: [
+      "Responsive React, Next.js and TypeScript web interfaces",
+      "Multi-role dashboards, operational portals and customer booking flows",
+      "Cloudflare Workers, D1 and Drizzle data integrations",
     ],
+    body: [
+      "Alongside native Android and Flutter apps, I build responsive web interfaces and multi-role business workflows using React, Next.js and TypeScript.",
+      "My web work connects cleanly with existing REST APIs and Cloudflare technologies including Cloudflare Workers, D1 and Drizzle.",
+      "Relevant work includes FoxtServe (property services platform using React and Cloudflare) and FoxtInn (hospitality SaaS built with React and Next.js).",
+    ],
+    process: [
+      "Review user roles, core workflows and existing API or Cloudflare bindings.",
+      "Build accessible, responsive interfaces with semantic HTML and TypeScript.",
+      "Verify production builds, SEO fundamentals and deployment readiness.",
+    ],
+    relatedSlugs: ["foxtserve", "foxtinn-hotel-operations", "flutter-web-ecommerce"],
     faqs: [
       {
-        q: "Do you replace existing tools?",
-        a: "Sometimes. More often we integrate with what already works and replace only the painful parts.",
+        q: "Can you build web portals that accompany our mobile apps?",
+        a: "Yes. Both FoxtServe and FoxtInn pair mobile operational apps with web interfaces for teams and operators.",
       },
       {
-        q: "How do you avoid scope creep?",
-        a: "Through staged milestones, explicit non-goals, and working increments reviewers can validate.",
+        q: "Which web and edge technologies do you work with?",
+        a: "React, Next.js, TypeScript, Cloudflare Workers, D1 and Drizzle.",
       },
     ],
   },
   {
-    slug: "desktop-application-development",
-    title: "Desktop Application Development",
-    summary: "Desktop clients and companion tools when a browser or phone is not the right surface.",
-    intent: "Buyers evaluating desktop application development for specialized workflows.",
-    body: [
-      "Desktop applications remain the right choice for deep OS integration, offline-first tools, and environments where a mobile or browser UI is awkward.",
-      "ZainCodes can support desktop-oriented work as part of a broader product system — especially companion clients, utilities, and operator tools that sit beside web or mobile products.",
-      "This offering is positioned carefully: capabilities and architecture advice first; we do not invent unsupported case studies.",
+    slug: "app-maintenance",
+    title: "App Maintenance and Media",
+    metaTitle: "Android App Maintenance & ExoPlayer | Zain Saeed",
+    summary:
+      "Investigate mobile issues, extend existing features and integrate APIs. For media-focused products, I can contribute playback, signed-URL delivery and offline download workflows.",
+    intent: "Teams needing Android app maintenance, API fixes or Media3 ExoPlayer media workflows.",
+    scope: [
+      "Bug investigation, stability fixes and incremental feature delivery",
+      "Media3 ExoPlayer video playback integration and playback state handling",
+      "Signed-URL content delivery and offline download workflows",
+      "FLAG_SECURE screen capture deterrence on sensitive views",
     ],
+    body: [
+      "Production mobile applications require steady maintenance: tracking down edge-case bugs, extending features safely and keeping API integrations dependable.",
+      "For media-focused products, I have hands-on experience with Media3 ExoPlayer playback, signed-URL content delivery, offline lesson downloads and FLAG_SECURE screen capture protection (note: FLAG_SECURE deters standard screenshots and recording rather than serving as complete DRM).",
+      "Relevant work includes SKANS Campus Insight, an educational Android application with reported 10K+ Google Play downloads.",
+    ],
+    process: [
+      "Reproduce reported issues and trace network, storage or playback state.",
+      "Implement targeted fixes with manual code review.",
+      "Verify offline, playback and API error states before release.",
+    ],
+    relatedSlugs: ["campus-insight-ii-skans", "rabbet-paylink-fintech"],
     faqs: [
       {
-        q: "Which desktop stacks do you use?",
-        a: "Stack choice depends on the product. We align with your team’s skills and the platform constraints first.",
+        q: "Can you help with Media3 ExoPlayer and offline downloads?",
+        a: "Yes. I contributed Media3 ExoPlayer playback, signed-URL content delivery and offline download workflows for SKANS Campus Insight.",
       },
       {
-        q: "Can desktop apps connect to my existing APIs?",
-        a: "Yes — desktop clients commonly consume the same authenticated services as web and mobile.",
-      },
-    ],
-  },
-  {
-    slug: "flutter-development",
-    title: "Flutter Development",
-    summary: "Cross-platform Flutter apps with careful state management and native-quality UI.",
-    intent: "Searchers specifically evaluating Flutter development partners.",
-    body: [
-      "Flutter work focuses on consistent UI across Android and iOS, predictable state (GetX/Provider patterns as fit), and maintainable module boundaries.",
-      "We integrate REST APIs, local persistence, and platform channels when native capabilities are required.",
-      "This page exists because Flutter intent is distinct — content here is unique, not a thin keyword duplicate of mobile services.",
-    ],
-    faqs: [
-      {
-        q: "Can Flutter cover web too?",
-        a: "Selectively. We use Flutter web when it fits; otherwise we recommend a dedicated web stack.",
-      },
-    ],
-  },
-  {
-    slug: "android-development",
-    title: "Android Development",
-    summary: "Native Android engineering with Kotlin/Java, Jetpack, and production resilience.",
-    intent: "Teams searching specifically for Android development expertise.",
-    body: [
-      "Native Android remains the right choice for deep platform features, performance-sensitive flows, and long-lived codebases.",
-      "ZainCodes builds with MVVM/Clean Architecture, modern Jetpack components, and careful networking — informed by shipped Play Store apps.",
-      "Expect pragmatic refactoring of legacy Java modules when needed, not rewrites for sport.",
-    ],
-    faqs: [
-      {
-        q: "Kotlin only?",
-        a: "Kotlin-first, with Java interop when maintaining existing modules.",
+        q: "Does FLAG_SECURE guarantee full DRM protection?",
+        a: "No. FLAG_SECURE provides system-level screen capture protection on Android views, which deters casual capture, not complete DRM or guaranteed piracy prevention.",
       },
     ],
   },
