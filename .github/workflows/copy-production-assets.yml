@@ -1,5 +1,9 @@
 name: Copy production assets to unify branch
 on:
+  push:
+    branches: [chore/unify-main-web-production]
+    paths:
+      - ".github/workflows/copy-production-assets.yml"
   workflow_dispatch:
 permissions:
   contents: write
