@@ -27,6 +27,7 @@ const globalForDb = globalThis as unknown as {
   db?: AppDb;
   schemaReady?: Promise<void>;
   appliedSchemaVersion?: string;
+  mediaDataColumnReady?: Promise<void>;
 };
 
 function getWebRoot() {
@@ -719,12 +720,17 @@ async function applySchema() {
     await applyAdditiveProjectMigrations(client);
   }
 
+  // Additive columns added after SCHEMA_VERSION was already recorded in
+  // production must run BEFORE the early return, or they never apply
+  // there (media_assets.data shipped in PR #7 without a version bump and
+  // every admin upload then failed on the missing column).
+  await addColumn(client, "media_assets", "data", "BYTEA");
+
   if (alreadyMigrated) {
     globalForDb.appliedSchemaVersion = SCHEMA_VERSION;
     return;
   }
 
-  await addColumn(client, "media_assets", "data", "BYTEA");
   await addColumn(client, "blog_posts", "body_html", "TEXT");
   await addColumn(client, "blog_posts", "featured_image_alt", "TEXT");
   await addColumn(client, "blog_posts", "seo_title", "TEXT");
@@ -840,6 +846,37 @@ export async function ensureSchema({ resolveBindings = true } = {}) {
     throw err;
   });
   await globalForDb.schemaReady;
+}
+
+/**
+ * Self-healing guard for the durable-media column: runs the additive
+ * ALTER once per process (cached promise) before the first DB media
+ * store/read, so a production DB that predates the column heals itself
+ * instead of failing uploads. Resets on failure so a later request can
+ * retry (e.g. Neon compute was suspended).
+ */
+export function ensureMediaDataColumn(): Promise<void> {
+  if (!globalForDb.mediaDataColumnReady) {
+    globalForDb.mediaDataColumnReady = (async () => {
+      await ensureSchema();
+      await getMigrator().exec(
+        "ALTER TABLE media_assets ADD COLUMN IF NOT EXISTS data BYTEA",
+      );
+    })().catch((err) => {
+      globalForDb.mediaDataColumnReady = undefined;
+      throw err;
+    });
+  }
+  return globalForDb.mediaDataColumnReady;
+}
+
+/** Raw parameterized query (Neon HTTP / PGlite) for schema-tolerant SQL. */
+export async function querySql<T extends Record<string, unknown> = Record<string, unknown>>(
+  text: string,
+  params: unknown[] = [],
+): Promise<{ rows: T[] }> {
+  await ensurePostgresFromBindings();
+  return getMigrator().query<T>(text, params);
 }
 
 export async function syncRepoPostsNow(force = false) {

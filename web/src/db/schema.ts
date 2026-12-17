@@ -380,9 +380,36 @@ export const resumeAssets = pgTable("resume_assets", {
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
 });
 
-const bytea = customType<{ data: Buffer; driverData: Buffer }>({
+/**
+ * bytea encoding differs per driver: Neon HTTP params are JSON, so a raw
+ * Buffer becomes {"type":"Buffer","data":[...]} which Postgres rejects,
+ * while PGlite's serializer rejects hex strings and wants Uint8Array.
+ * Writes therefore go through raw SQL `decode($n, 'hex')` with a plain
+ * hex string param (see uploads route) — valid on both drivers. Reads
+ * come back as `\x<hex>` strings from Neon, Uint8Array from PGlite.
+ */
+export function encodeBytea(value: Buffer): string {
+  return `\\x${value.toString("hex")}`;
+}
+
+export function decodeBytea(value: string | Uint8Array | Buffer): Buffer {
+  if (Buffer.isBuffer(value)) return value;
+  if (value instanceof Uint8Array) return Buffer.from(value);
+  if (typeof value === "string" && value.startsWith("\\x")) {
+    return Buffer.from(value.slice(2), "hex");
+  }
+  return Buffer.from(String(value), "utf8");
+}
+
+const bytea = customType<{ data: Buffer; driverData: string | Uint8Array }>({
   dataType() {
     return "bytea";
+  },
+  // NOTE: do not insert via Drizzle on Neon HTTP (Buffer JSON-serializes
+  // badly); uploads use raw decode(hex) SQL. This mapping is for reads
+  // and PGlite.
+  fromDriver(value: string | Uint8Array): Buffer {
+    return decodeBytea(value);
   },
 });
 
