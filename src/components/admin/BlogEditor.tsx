@@ -3,12 +3,14 @@
 import Image from "@tiptap/extension-image";
 import Link from "@tiptap/extension-link";
 import Placeholder from "@tiptap/extension-placeholder";
+import { TableKit } from "@tiptap/extension-table";
 import Underline from "@tiptap/extension-underline";
 import { EditorContent, useEditor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import { useEffect, useRef, useState } from "react";
 import { adminFetch } from "@/lib/admin-client";
-import { sanitizeBlogHtml } from "@/lib/blog/sanitize";
+import { looksLikeMarkdown, markdownToHtml } from "@/lib/blog/markdown";
+import { normalizeLinkUrl, sanitizeBlogHtml } from "@/lib/blog/sanitize";
 
 type Props = {
   value: string;
@@ -18,7 +20,14 @@ type Props = {
 
 export function BlogEditor({ value, onChange, disabled }: Props) {
   const fileRef = useRef<HTMLInputElement>(null);
+  const linkInputRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
+  const [linkOpen, setLinkOpen] = useState(false);
+  const [linkUrl, setLinkUrl] = useState("");
+  const [linkError, setLinkError] = useState("");
+  const [importOpen, setImportOpen] = useState(false);
+  const [importText, setImportText] = useState("");
+  const openLinkRef = useRef<() => void>(() => {});
 
   const editor = useEditor({
     extensions: [
@@ -28,10 +37,15 @@ export function BlogEditor({ value, onChange, disabled }: Props) {
       Underline,
       Link.configure({
         openOnClick: false,
+        autolink: true,
+        linkOnPaste: true,
         HTMLAttributes: { rel: "noopener noreferrer" },
       }),
       Image.configure({ allowBase64: false }),
-      Placeholder.configure({ placeholder: "Paste from ChatGPT or write your article…" }),
+      TableKit.configure({ table: { resizable: false } }),
+      Placeholder.configure({
+        placeholder: "Write, or paste Markdown / ChatGPT text — formatting is converted automatically…",
+      }),
     ],
     content: value || "",
     editable: !disabled,
@@ -42,6 +56,26 @@ export function BlogEditor({ value, onChange, disabled }: Props) {
       },
       transformPastedHTML(html) {
         return sanitizeBlogHtml(html);
+      },
+      handlePaste(_view, event) {
+        const text = event.clipboardData?.getData("text/plain") || "";
+        const html = event.clipboardData?.getData("text/html") || "";
+        // Rich HTML paste (e.g. from ChatGPT web UI) keeps its formatting.
+        // Plain-text Markdown is converted instead of landing literally.
+        if (text && looksLikeMarkdown(text) && !/<(h[1-6]|ul|ol|table|blockquote|pre)\b/i.test(html)) {
+          event.preventDefault();
+          editor?.commands.insertContent(sanitizeBlogHtml(markdownToHtml(text)));
+          return true;
+        }
+        return false;
+      },
+      handleKeyDown(_view, event) {
+        if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+          event.preventDefault();
+          openLinkRef.current();
+          return true;
+        }
+        return false;
       },
     },
     onUpdate: ({ editor: ed }) => {
@@ -60,6 +94,56 @@ export function BlogEditor({ value, onChange, disabled }: Props) {
   useEffect(() => {
     editor?.setEditable(!disabled);
   }, [disabled, editor]);
+
+  function openLinkEditor() {
+    if (!editor) return;
+    const existing = editor.getAttributes("link").href as string | undefined;
+    setLinkUrl(existing || "");
+    setLinkError("");
+    setLinkOpen(true);
+    window.setTimeout(() => linkInputRef.current?.focus(), 0);
+  }
+  openLinkRef.current = openLinkEditor;
+
+  function applyLink() {
+    if (!editor) return;
+    const href = normalizeLinkUrl(linkUrl);
+    if (!href) {
+      setLinkError("Enter a valid URL, e.g. https://example.com or /contact");
+      return;
+    }
+    const { empty } = editor.state.selection;
+    if (empty && !editor.isActive("link")) {
+      // No selection: insert the URL as its own linked text.
+      editor
+        .chain()
+        .focus()
+        .insertContent(`<a href="${href}">${href}</a> `)
+        .run();
+    } else {
+      editor.chain().focus().extendMarkRange("link").setLink({ href }).run();
+    }
+    setLinkOpen(false);
+    setLinkUrl("");
+  }
+
+  function removeLink() {
+    editor?.chain().focus().extendMarkRange("link").unsetLink().run();
+    setLinkOpen(false);
+    setLinkUrl("");
+  }
+
+  function importMarkdown(replace: boolean) {
+    if (!editor || !importText.trim()) return;
+    const html = sanitizeBlogHtml(markdownToHtml(importText));
+    if (replace) {
+      editor.commands.setContent(html);
+    } else {
+      editor.chain().focus().insertContent(html).run();
+    }
+    setImportText("");
+    setImportOpen(false);
+  }
 
   async function uploadInlineImage(file: File) {
     if (!editor) return;
@@ -83,46 +167,29 @@ export function BlogEditor({ value, onChange, disabled }: Props) {
 
   if (!editor) return <div className="blog-tiptap-shell muted">Loading editor…</div>;
 
+  const btn = (label: string, onClick: () => void, active = false) => (
+    <button type="button" onClick={onClick} className={active ? "active" : ""}>
+      {label}
+    </button>
+  );
+
   return (
     <div className="blog-tiptap-shell">
       <div className="blog-tiptap-toolbar" role="toolbar" aria-label="Formatting">
-        <button type="button" onClick={() => editor.chain().focus().toggleBold().run()} className={editor.isActive("bold") ? "active" : ""}>
-          Bold
-        </button>
-        <button type="button" onClick={() => editor.chain().focus().toggleItalic().run()} className={editor.isActive("italic") ? "active" : ""}>
-          Italic
-        </button>
-        <button type="button" onClick={() => editor.chain().focus().toggleUnderline().run()} className={editor.isActive("underline") ? "active" : ""}>
-          Underline
-        </button>
-        <button type="button" onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()} className={editor.isActive("heading", { level: 2 }) ? "active" : ""}>
-          H2
-        </button>
-        <button type="button" onClick={() => editor.chain().focus().toggleHeading({ level: 3 }).run()} className={editor.isActive("heading", { level: 3 }) ? "active" : ""}>
-          H3
-        </button>
-        <button type="button" onClick={() => editor.chain().focus().toggleBulletList().run()}>
-          List
-        </button>
-        <button type="button" onClick={() => editor.chain().focus().toggleOrderedList().run()}>
-          Numbered
-        </button>
-        <button type="button" onClick={() => editor.chain().focus().toggleBlockquote().run()}>
-          Quote
-        </button>
-        <button type="button" onClick={() => editor.chain().focus().toggleCodeBlock().run()}>
-          Code
-        </button>
-        <button
-          type="button"
-          onClick={() => {
-            const url = window.prompt("Link URL");
-            if (!url) return;
-            editor.chain().focus().extendMarkRange("link").setLink({ href: url }).run();
-          }}
-        >
-          Link
-        </button>
+        {btn("Bold", () => editor.chain().focus().toggleBold().run(), editor.isActive("bold"))}
+        {btn("Italic", () => editor.chain().focus().toggleItalic().run(), editor.isActive("italic"))}
+        {btn("Underline", () => editor.chain().focus().toggleUnderline().run(), editor.isActive("underline"))}
+        {btn("H2", () => editor.chain().focus().toggleHeading({ level: 2 }).run(), editor.isActive("heading", { level: 2 }))}
+        {btn("H3", () => editor.chain().focus().toggleHeading({ level: 3 }).run(), editor.isActive("heading", { level: 3 }))}
+        {btn("List", () => editor.chain().focus().toggleBulletList().run(), editor.isActive("bulletList"))}
+        {btn("Numbered", () => editor.chain().focus().toggleOrderedList().run(), editor.isActive("orderedList"))}
+        {btn("Quote", () => editor.chain().focus().toggleBlockquote().run(), editor.isActive("blockquote"))}
+        {btn("Code", () => editor.chain().focus().toggleCodeBlock().run(), editor.isActive("codeBlock"))}
+        {btn("Link (Ctrl+K)", openLinkEditor, editor.isActive("link"))}
+        {btn("Table", () =>
+          editor.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run(),
+        )}
+        {btn(importOpen ? "Close import" : "Import Markdown", () => setImportOpen((v) => !v))}
         <button type="button" disabled={disabled || uploading} onClick={() => fileRef.current?.click()}>
           {uploading ? "Uploading…" : "Image"}
         </button>
@@ -137,6 +204,69 @@ export function BlogEditor({ value, onChange, disabled }: Props) {
           }}
         />
       </div>
+
+      {linkOpen ? (
+        <div className="blog-link-popover" role="dialog" aria-label="Insert link">
+          <input
+            ref={linkInputRef}
+            value={linkUrl}
+            onChange={(e) => setLinkUrl(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                e.preventDefault();
+                applyLink();
+              }
+              if (e.key === "Escape") setLinkOpen(false);
+            }}
+            placeholder="https://example.com or /contact"
+            aria-label="Link URL"
+          />
+          <button type="button" className="btn btn-sm" onClick={applyLink}>
+            Apply link
+          </button>
+          {editor.isActive("link") ? (
+            <button type="button" className="btn btn-secondary btn-sm" onClick={removeLink}>
+              Remove
+            </button>
+          ) : null}
+          <button type="button" className="btn btn-secondary btn-sm" onClick={() => setLinkOpen(false)}>
+            Cancel
+          </button>
+          {linkError ? <span className="blog-link-error">{linkError}</span> : null}
+        </div>
+      ) : null}
+
+      {importOpen ? (
+        <div className="blog-import-box">
+          <p className="muted small" style={{ margin: "0 0 0.5rem" }}>
+            Paste Markdown (headings, bold, links, lists, tables, code) — it is converted to formatted text.
+            You can also paste Markdown directly into the editor.
+          </p>
+          <textarea
+            rows={8}
+            value={importText}
+            onChange={(e) => setImportText(e.target.value)}
+            placeholder={"## Heading\n\nSome **bold** text with a [link](/contact).\n\n| A | B |\n|---|---|\n| 1 | 2 |"}
+            aria-label="Markdown to import"
+          />
+          <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap", marginTop: "0.5rem" }}>
+            <button type="button" className="btn btn-sm" disabled={!importText.trim()} onClick={() => importMarkdown(false)}>
+              Insert at cursor
+            </button>
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm"
+              disabled={!importText.trim()}
+              onClick={() => {
+                if (window.confirm("Replace the whole article body with this Markdown?")) importMarkdown(true);
+              }}
+            >
+              Replace body
+            </button>
+          </div>
+        </div>
+      ) : null}
+
       <EditorContent editor={editor} />
     </div>
   );

@@ -25,7 +25,8 @@
     "cf:preview": "node scripts/cf-with-neon-env.mjs preview",
     "cf:deploy": "node scripts/cf-with-neon-env.mjs deploy",
     "cf:setup-r2": "node scripts/setup-cloudflare-r2.mjs",
-    "cf:typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts"
+    "cf:typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1164.0",
@@ -35,6 +36,7 @@
     "@tiptap/extension-image": "^3.33.0",
     "@tiptap/extension-link": "^3.33.0",
     "@tiptap/extension-placeholder": "^3.33.0",
+    "@tiptap/extension-table": "3.33.0",
     "@tiptap/extension-underline": "^3.33.0",
     "@tiptap/pm": "^3.33.0",
     "@tiptap/react": "^3.33.0",
@@ -50,6 +52,7 @@
     "postgres": "^4.1.0",
     "react": "19.1.0",
     "react-dom": "19.1.0",
+    "sharp": "0.35.5",
     "simple-icons": "^16.36.0",
     "zaincodes": "file:..",
     "zod": "^4.6.7"

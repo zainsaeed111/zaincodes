@@ -11,6 +11,8 @@ import { getHomeContent, listPublishedProjects, listPublishedServices } from "@/
 import { StructuredData } from "@/components/StructuredData";
 import { SITE_URL } from "@/lib/site";
 import { selectFeaturedWork } from "@/lib/project-editorial";
+import { listPublishedPosts } from "@/lib/blog/queries";
+import Link from "next/link";
 
 export const dynamic = "force-dynamic";
 
@@ -35,10 +37,15 @@ export default async function HomePage() {
     featuredProjects: [],
   };
   const content = await getHomeContent().catch(() => emptyContent);
-  const [projects, services] =
+  const [projects, services, latest] =
     content === emptyContent
-      ? [[], []]
-      : await Promise.all([listPublishedProjects().catch(() => []), listPublishedServices().catch(() => [])]);
+      ? [[], [], { posts: [] }]
+      : await Promise.all([
+          listPublishedProjects().catch(() => []),
+          listPublishedServices().catch(() => []),
+          listPublishedPosts({ limit: 3 }).catch(() => ({ posts: [] })),
+        ]);
+  const latestPosts = latest.posts;
   const hero = content.hero;
   const about = content.about;
   const showSliderControls = Number(content.settings?.showSliderControls ?? 0) === 1;
@@ -97,6 +104,43 @@ export default async function HomePage() {
         company={about?.company}
         hasResume={Boolean(content.resume)}
       />
+
+      {latestPosts.length ? (
+        <section className="section blog-index">
+          <div className="container">
+            <div className="blog-index-head">
+              <div>
+                <p className="eyebrow">Blog</p>
+                <h2>Latest articles</h2>
+              </div>
+              <Link className="btn btn-secondary btn-sm" href="/blog">
+                All articles
+              </Link>
+            </div>
+            <div className="blog-card-grid">
+              {latestPosts.map((post) => (
+                <Link key={post.id} href={`/blog/${post.slug}`} className="blog-card">
+                  <div className="blog-card-media">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={post.featuredImageUrl || "/brand/zaincodes-icon-dark.svg"}
+                      alt={post.featuredImageAlt || post.title}
+                      loading="lazy"
+                    />
+                  </div>
+                  <div className="blog-card-copy">
+                    <span className="blog-meta">
+                      {post.categoryName || "Article"} · {post.readingMinutes || 1} min read
+                    </span>
+                    <h3>{post.title}</h3>
+                    <p>{post.excerpt}</p>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </div>
+        </section>
+      ) : null}
 
       <ContactSection
         email={content.contact?.email || "iamzainofficial4211@gmail.com"}

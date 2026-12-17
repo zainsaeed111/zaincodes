@@ -10,6 +10,7 @@ import {
 import { extractHeadings, htmlToPlainText, injectHeadingIds } from "@/lib/blog/sanitize";
 import { getMonetizationConfig, splitArticleForMidSlot } from "@/lib/blog/monetization";
 import { BlogAdSlot } from "@/components/blog/BlogAdSlot";
+import { ShareButtons } from "@/components/blog/ShareButtons";
 
 export const dynamic = "force-dynamic";
 
@@ -28,7 +29,9 @@ export async function generateMetadata({
   const description = post.seoDescription || post.excerpt || undefined;
   const canonical = post.canonicalUrl || `/blog/${post.slug}`;
   return {
-    title,
+    // SEO titles often already end with the brand; don't append it again
+    // via the layout template ("… | Zain Saeed | ZainCodes").
+    title: /zaincodes|zain saeed/i.test(title) ? { absolute: title } : title,
     description,
     alternates: { canonical },
     openGraph: {
@@ -187,17 +190,7 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
         />
 
         <div className="blog-share">
-          <a
-            className="btn btn-secondary btn-sm"
-            href={`https://twitter.com/intent/tweet?url=${encodeURIComponent(`${site}/blog/${post.slug}`)}&text=${encodeURIComponent(post.title)}`}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Share
-          </a>
-          <Link className="btn btn-secondary btn-sm" href={`/blog/${post.slug}`}>
-            Permalink /blog/{post.slug}
-          </Link>
+          <ShareButtons url={`${site}/blog/${post.slug}`} title={post.title} />
         </div>
 
         {tags.length ? (

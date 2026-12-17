@@ -16,7 +16,7 @@ export async function generateMetadata({ searchParams }: { searchParams: Search 
   const hasFilter = Boolean(group || type);
   // Filtered gallery URLs are shareable UX; keep a single indexable /projects canonical.
   return {
-    title: "Android, Flutter & Web Projects | Zain Saeed",
+    title: hasFilter ? "Android, Flutter & Web Projects (filtered)" : "Android, Flutter & Web Projects",
     description:
       "Explore all nine mobile and web case studies from Zain Saeed across native Android, Flutter, React Native and SaaS platforms.",
     alternates: { canonical: "/projects" },

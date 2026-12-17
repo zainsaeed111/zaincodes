@@ -2213,3 +2213,40 @@ html[data-theme="light"] .page-loader-mark {
 @media (prefers-reduced-motion: reduce) {
   :root { --motion-fast: 0ms; }
 }
+/* Blog publishing UX: link popover, markdown import, cover dropzone, empty states */
+.blog-link-popover {
+  display: flex; flex-wrap: wrap; gap: 0.45rem; align-items: center;
+  padding: 0.55rem; border-bottom: 1px solid var(--border); background: var(--bg-soft);
+}
+.blog-link-popover input {
+  flex: 1 1 220px; min-width: 0; border: 1px solid var(--border); border-radius: 8px;
+  background: var(--panel-bg); color: var(--fg); padding: 0.45rem 0.6rem;
+}
+.blog-link-error { color: #f87171; font-size: 0.82rem; font-weight: 600; }
+.blog-import-box { padding: 0.75rem; border-bottom: 1px solid var(--border); background: var(--bg-soft); }
+.blog-import-box textarea {
+  width: 100%; border: 1px solid var(--border); border-radius: 8px;
+  background: var(--panel-bg); color: var(--fg); padding: 0.6rem; font-family: ui-monospace, Menlo, Consolas, monospace;
+}
+.blog-tiptap-editor table { border-collapse: collapse; width: 100%; margin: 0.5rem 0; }
+.blog-tiptap-editor th, .blog-tiptap-editor td {
+  border: 1px solid var(--border); padding: 0.4rem 0.55rem; text-align: left; vertical-align: top;
+}
+.blog-tiptap-editor th { background: var(--bg-soft); }
+.blog-tiptap-editor .selectedCell { background: color-mix(in srgb, var(--accent-cyan) 18%, transparent); }
+.blog-cover-drop {
+  border: 1.5px dashed var(--border); border-radius: 12px; padding: 0.85rem;
+  display: grid; gap: 0.65rem; transition: border-color 0.15s ease;
+}
+.blog-cover-drop.dragging { border-color: var(--accent-cyan); }
+.blog-cover-drop img { max-width: 100%; width: 420px; aspect-ratio: 16/9; object-fit: cover; border-radius: 10px; }
+.blog-empty-state {
+  border: 1px dashed var(--border); border-radius: 14px; padding: 2rem 1.25rem;
+  text-align: center; display: grid; gap: 0.6rem; justify-items: center; background: var(--panel-bg);
+}
+.blog-empty-state h2 { margin: 0; font-size: 1.35rem; }
+.blog-empty-state p { color: var(--muted); margin: 0; max-width: 34rem; }
+.blog-publish-checklist { list-style: none; padding: 0; margin: 0 0 1rem; display: grid; gap: 0.4rem; font-size: 0.88rem; }
+.blog-publish-checklist li::before { content: "○ "; color: var(--muted); }
+.blog-publish-checklist li.ok::before { content: "✓ "; color: #4ade80; }
+.blog-publish-checklist li.missing { color: #fbbf24; }
