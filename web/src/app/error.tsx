@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 export default function RootError({
   error,
   reset,
@@ -20,9 +22,9 @@ export default function RootError({
           <button type="button" className="btn" onClick={reset}>
             Try again
           </button>
-          <a className="btn btn-secondary" href="/">
+          <Link className="btn btn-secondary" href="/">
             Home
-          </a>
+          </Link>
         </div>
       </div>
     </main>

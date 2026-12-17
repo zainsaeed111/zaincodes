@@ -57,6 +57,9 @@ export default async function BlogIndexPage({
               {c.name}
             </Link>
           ))}
+          <a href="/blog/rss.xml" aria-label="RSS feed">
+            RSS
+          </a>
         </div>
 
         {!posts.length ? (

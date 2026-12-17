@@ -5,7 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { BlogEditor } from "@/components/admin/BlogEditor";
 import { adminFetch } from "@/lib/admin-client";
 import { runBlogSeoChecklist, type SeoWarning } from "@/lib/blog/seo-check";
-import { slugify } from "@/lib/blog/sanitize";
+import { htmlToPlainText, normalizeSlugInput, slugify } from "@/lib/blog/sanitize";
 
 type Category = { id: number; slug: string; name: string };
 type PostListItem = {
@@ -62,13 +62,15 @@ export function BlogAdminPanel() {
   const [posts, setPosts] = useState<PostListItem[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [draft, setDraft] = useState<Draft | null>(null);
-  const [revisions, setRevisions] = useState<any[]>([]);
+  const [revisions, setRevisions] = useState<Array<{ id: number; version: number; createdAt: string }>>([]);
   const [seo, setSeo] = useState<SeoWarning[]>([]);
   const [busy, setBusy] = useState(false);
   const [saveState, setSaveState] = useState<"idle" | "saving" | "saved" | "error">("idle");
   const [notice, setNotice] = useState("");
   const [filter, setFilter] = useState("all");
   const autosaveTimer = useRef<number | null>(null);
+  const [slugTouched, setSlugTouched] = useState(false);
+  const [coverDragging, setCoverDragging] = useState(false);
   const draftRef = useRef<Draft | null>(null);
   draftRef.current = draft;
 
@@ -130,9 +132,35 @@ export function BlogAdminPanel() {
       contentVersion: p.contentVersion || 1,
     });
     setRevisions(data.revisions || []);
+    setSlugTouched(true);
     setSeo(data.seo || []);
     setSaveState("idle");
     setNotice("");
+  }
+
+  /** Fill empty excerpt/SEO fields from title/body. Never overwrites user text. */
+  function withAutoFill(d: Draft): Draft {
+    const plain = htmlToPlainText(d.bodyHtml);
+    const excerpt =
+      d.excerpt.trim() ||
+      (plain.length > 160 ? `${plain.slice(0, 157).trimEnd()}…` : plain);
+    return {
+      ...d,
+      slug: slugify(d.slug || d.title),
+      excerpt,
+      seoTitle: d.seoTitle.trim() || d.title.trim(),
+      seoDescription: d.seoDescription.trim() || excerpt.slice(0, 160),
+    };
+  }
+
+  function publishIssues(d: Draft): string[] {
+    const issues: string[] = [];
+    if (!d.title.trim()) issues.push("Add a title before publishing.");
+    const slug = slugify(d.slug || d.title);
+    if (!slug) issues.push("Add a URL slug before publishing.");
+    if (slug && posts.some((p) => p.slug === slug && p.id !== d.id))
+      issues.push(`Slug "${slug}" is already used by another post — change it.`);
+    return issues;
   }
 
   function payloadFromDraft(d: Draft, autosave = false) {
@@ -161,8 +189,18 @@ export function BlogAdminPanel() {
   }
 
   async function save(opts?: { autosave?: boolean; publish?: boolean }) {
-    const d = draftRef.current;
-    if (!d || !d.title.trim()) return;
+    const raw = draftRef.current;
+    if (!raw || !raw.title.trim()) return;
+    const d = withAutoFill(raw);
+    if (opts?.publish) {
+      const issues = publishIssues(d);
+      if (issues.length) {
+        setSaveState("error");
+        setNotice(issues.join(" "));
+        return;
+      }
+    }
+    if (!opts?.autosave) setDraft(d);
     const autosave = Boolean(opts?.autosave);
     setSaveState("saving");
     if (!autosave) setBusy(true);
@@ -216,6 +254,18 @@ export function BlogAdminPanel() {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [draft?.title, draft?.bodyHtml, draft?.excerpt, draft?.slug, draft?.status]);
+
+  useEffect(() => {
+    function onKey(e: KeyboardEvent) {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s" && draftRef.current) {
+        e.preventDefault();
+        void save();
+      }
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   async function uploadFeatured(file: File) {
     const body = new FormData();
@@ -288,17 +338,34 @@ export function BlogAdminPanel() {
               <h2 style={{ margin: 0 }}>Blog posts ({posts.length})</h2>
               <p className="muted small">Paste from ChatGPT, preview, publish. Autosave keeps drafts safe.</p>
             </div>
-            <button className="btn" type="button" onClick={() => setDraft(emptyDraft())}>
+            <button className="btn" type="button" onClick={() => { setSlugTouched(false); setDraft(emptyDraft()); }}>
               New article
             </button>
           </div>
           <div className="work-filters" style={{ marginBottom: "1rem" }}>
             {["all", "draft", "published", "scheduled"].map((f) => (
               <button key={f} type="button" className={`filter-chip ${filter === f ? "active" : ""}`} onClick={() => setFilter(f)}>
-                {f}
+                {f} ({f === "all" ? posts.length : posts.filter((p) => p.status === f).length})
               </button>
             ))}
           </div>
+          {!filtered.length ? (
+            <div className="blog-empty-state">
+              <h2>{filter === "all" ? "No blog posts yet" : `No ${filter} posts`}</h2>
+              <p>
+                {filter === "draft"
+                  ? "Drafts you save will appear here. Start a new article and it autosaves once created."
+                  : filter === "published"
+                    ? "Nothing published yet — write an article and hit Save & publish."
+                    : filter === "scheduled"
+                      ? "No scheduled posts. Set status to scheduled and pick a date in the editor."
+                      : "Write your first article — paste Markdown or ChatGPT text and publish in minutes."}
+              </p>
+              <button className="btn" type="button" onClick={() => { setSlugTouched(false); setDraft(emptyDraft()); }}>
+                New article
+              </button>
+            </div>
+          ) : null}
           {filtered.map((p) => (
             <div key={p.id} className="admin-card" style={{ display: "flex", justifyContent: "space-between", gap: "1rem", alignItems: "center" }}>
               <div>
@@ -357,7 +424,7 @@ export function BlogAdminPanel() {
                       ? {
                           ...d,
                           title,
-                          slug: d.id ? d.slug : slugify(title),
+                          slug: d.id || slugTouched ? d.slug : slugify(title),
                         }
                       : d,
                   );
@@ -367,22 +434,62 @@ export function BlogAdminPanel() {
             </label>
             <label>
               Slug
-              <input value={draft.slug} onChange={(e) => setDraft({ ...draft, slug: slugify(e.target.value) })} required />
+              <span style={{ display: "flex", gap: "0.5rem" }}>
+                <input
+                  value={draft.slug}
+                  onChange={(e) => {
+                    setSlugTouched(true);
+                    setDraft({ ...draft, slug: normalizeSlugInput(e.target.value) });
+                  }}
+                  onBlur={() => setDraft((d) => (d ? { ...d, slug: slugify(d.slug) } : d))}
+                  placeholder="my-article-slug"
+                  required
+                />
+                <button
+                  type="button"
+                  className="btn btn-secondary btn-sm"
+                  onClick={() => {
+                    setSlugTouched(false);
+                    setDraft({ ...draft, slug: slugify(draft.title) });
+                  }}
+                >
+                  Use title
+                </button>
+              </span>
+              <span className="muted small">/blog/{slugify(draft.slug) || "…"}</span>
             </label>
             <label>
               Excerpt
-              <textarea rows={2} value={draft.excerpt} onChange={(e) => setDraft({ ...draft, excerpt: e.target.value })} />
+              <textarea rows={2} value={draft.excerpt} placeholder="Leave empty to auto-fill from the article on save" onChange={(e) => setDraft({ ...draft, excerpt: e.target.value })} />
             </label>
             <label>
               Body
               <BlogEditor value={draft.bodyHtml} onChange={(html) => setDraft((d) => (d ? { ...d, bodyHtml: html } : d))} disabled={busy} />
             </label>
-            <div className="admin-media-block">
+            <div
+              className={`admin-media-block blog-cover-drop${coverDragging ? " dragging" : ""}`}
+              onDragOver={(e) => { e.preventDefault(); setCoverDragging(true); }}
+              onDragLeave={() => setCoverDragging(false)}
+              onDrop={(e) => {
+                e.preventDefault();
+                setCoverDragging(false);
+                const f = e.dataTransfer.files?.[0];
+                if (f) void uploadFeatured(f);
+              }}
+              onPaste={(e) => {
+                const f = Array.from(e.clipboardData.files || [])[0];
+                if (f) { e.preventDefault(); void uploadFeatured(f); }
+              }}
+            >
               <h4>Featured image</h4>
               {draft.featuredImageUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={draft.featuredImageUrl} alt={draft.featuredImageAlt || ""} style={{ maxWidth: 320, borderRadius: 10 }} />
-              ) : null}
+                <img src={draft.featuredImageUrl} alt={draft.featuredImageAlt || ""} />
+              ) : (
+                <p className="muted small" style={{ margin: 0 }}>
+                  Drag &amp; drop an image here, paste one (Ctrl+V), upload, or paste an image URL.
+                </p>
+              )}
               <div className="admin-media-row">
                 <label className="btn btn-secondary btn-sm admin-file-btn">
                   Upload
@@ -397,6 +504,15 @@ export function BlogAdminPanel() {
                     }}
                   />
                 </label>
+                {draft.featuredImageUrl ? (
+                  <button
+                    type="button"
+                    className="btn btn-secondary btn-sm"
+                    onClick={() => setDraft({ ...draft, featuredImageUrl: "", featuredImageAlt: "" })}
+                  >
+                    Remove cover
+                  </button>
+                ) : null}
                 <input
                   value={draft.featuredImageUrl}
                   onChange={(e) => setDraft({ ...draft, featuredImageUrl: e.target.value })}
@@ -406,8 +522,13 @@ export function BlogAdminPanel() {
               <input
                 value={draft.featuredImageAlt}
                 onChange={(e) => setDraft({ ...draft, featuredImageAlt: e.target.value })}
-                placeholder="Alt text"
+                placeholder="Alt text (describe the cover for SEO/accessibility)"
               />
+              {draft.featuredImageUrl && !draft.featuredImageAlt.trim() ? (
+                <p className="muted small" style={{ margin: 0, color: "#fbbf24" }}>
+                  Add alt text — it helps SEO and accessibility.
+                </p>
+              ) : null}
             </div>
             <label>
               Category
@@ -450,11 +571,11 @@ export function BlogAdminPanel() {
             ) : null}
             <label>
               SEO title
-              <input value={draft.seoTitle} onChange={(e) => setDraft({ ...draft, seoTitle: e.target.value })} />
+              <input value={draft.seoTitle} placeholder="Leave empty to use the article title" onChange={(e) => setDraft({ ...draft, seoTitle: e.target.value })} />
             </label>
             <label>
               Meta description
-              <textarea rows={2} value={draft.seoDescription} onChange={(e) => setDraft({ ...draft, seoDescription: e.target.value })} />
+              <textarea rows={2} value={draft.seoDescription} placeholder="Leave empty to auto-fill from the excerpt" onChange={(e) => setDraft({ ...draft, seoDescription: e.target.value })} />
             </label>
             <label>
               Canonical URL (optional)
@@ -503,7 +624,22 @@ export function BlogAdminPanel() {
           </form>
 
           <aside className="admin-card blog-seo-panel">
-            <h3 style={{ marginTop: 0 }}>SEO checklist</h3>
+            <h3 style={{ marginTop: 0 }}>Publish checklist</h3>
+            <ul className="blog-publish-checklist">
+              {[
+                { ok: Boolean(draft.title.trim()), label: "Title" },
+                { ok: Boolean(slugify(draft.slug)) && !posts.some((p) => p.slug === slugify(draft.slug) && p.id !== draft.id), label: "Unique URL slug" },
+                { ok: draft.categoryId != null, label: "Category selected" },
+                { ok: Boolean(draft.featuredImageUrl), label: "Cover image" },
+                { ok: Boolean(draft.featuredImageAlt.trim()), label: "Cover alt text" },
+                { ok: Boolean(draft.excerpt.trim() || htmlToPlainText(draft.bodyHtml)), label: "Excerpt (auto-fills if empty)" },
+                { ok: htmlToPlainText(draft.bodyHtml).split(/\s+/).filter(Boolean).length >= 50, label: "Article body" },
+              ].map((item) => (
+                <li key={item.label} className={item.ok ? "ok" : "missing"}>{item.label}</li>
+              ))}
+            </ul>
+            <p className="muted small">Ctrl/Cmd+S saves. Existing posts autosave a few seconds after edits.</p>
+            <h3>SEO checklist</h3>
             <p className="muted small">Warnings only — not a ranking score.</p>
             <ul className="blog-seo-list">
               {seo.map((w) => (

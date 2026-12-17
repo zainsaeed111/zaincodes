@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { SCHEMA_VERSION, checkDbHealth, useExternalPostgres } from "@/db/client";
+import { SCHEMA_VERSION, checkDbHealth, hasExternalPostgres } from "@/db/client";
 import { storageDriverName } from "@/lib/storage";
 
 export const dynamic = "force-dynamic";
@@ -8,7 +8,7 @@ export async function GET() {
   const db = await checkDbHealth();
   const storage = storageDriverName();
   const productionReady =
-    useExternalPostgres() && (storage === "s3" || storage === "r2");
+    hasExternalPostgres() && (storage === "s3" || storage === "r2");
 
   const body = {
     ok: db.ok,
@@ -16,7 +16,7 @@ export async function GET() {
     schemaVersion: SCHEMA_VERSION,
     database: {
       ok: db.ok,
-      driver: useExternalPostgres() ? "postgres" : "pglite",
+      driver: hasExternalPostgres() ? "postgres" : "pglite",
       detail: db.detail,
     },
     storage: {

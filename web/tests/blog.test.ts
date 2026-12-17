@@ -99,3 +99,65 @@ describe("blog publish visibility rules", () => {
     expect(statuses.published.sitemap).toBe(true);
   });
 });
+
+import { looksLikeMarkdown, markdownToHtml } from "@/lib/blog/markdown";
+import { normalizeLinkUrl, normalizeSlugInput } from "@/lib/blog/sanitize";
+
+describe("slug typing (regression: hyphens were stripped mid-typing)", () => {
+  it("keeps a trailing hyphen while typing", () => {
+    expect(normalizeSlugInput("cursor-")).toBe("cursor-");
+    expect(normalizeSlugInput("cursor-is-now")).toBe("cursor-is-now");
+  });
+  it("normalizes spaces, underscores, repeats and case", () => {
+    expect(normalizeSlugInput("Cursor Is__Now  Grok")).toBe("cursor-is-now-grok");
+    expect(normalizeSlugInput("--hello--world--")).toBe("hello-world-");
+  });
+  it("slugify finalizes on blur/save", () => {
+    expect(slugify("cursor-is-now-grok-build-")).toBe("cursor-is-now-grok-build");
+    expect(slugify("  Hello   World!! ")).toBe("hello-world");
+  });
+});
+
+describe("link url validation", () => {
+  it("allows internal, anchor, mailto and https links", () => {
+    expect(normalizeLinkUrl("/contact")).toBe("/contact");
+    expect(normalizeLinkUrl("#section")).toBe("#section");
+    expect(normalizeLinkUrl("mailto:hi@example.com")).toBe("mailto:hi@example.com");
+    expect(normalizeLinkUrl("https://example.com/x")).toBe("https://example.com/x");
+  });
+  it("adds https to bare domains and rejects unsafe schemes", () => {
+    expect(normalizeLinkUrl("example.com/blog")).toBe("https://example.com/blog");
+    expect(normalizeLinkUrl("javascript:alert(1)")).toBeNull();
+    expect(normalizeLinkUrl("not a url")).toBeNull();
+    expect(normalizeLinkUrl("")).toBeNull();
+  });
+});
+
+describe("markdown import", () => {
+  it("detects markdown plain text", () => {
+    expect(looksLikeMarkdown("## Title\n\nSome **bold** text here for the article.")).toBe(true);
+    expect(looksLikeMarkdown("Just a normal sentence without any formatting at all.")).toBe(false);
+  });
+  it("converts headings, bold, links, lists and quotes", () => {
+    const html = markdownToHtml(
+      "# Title\n\nIntro with **bold** and a [link](/contact).\n\n- one\n- two\n\n> quoted line",
+    );
+    expect(html).toContain("<h2>Title</h2>");
+    expect(html).toContain("<strong>bold</strong>");
+    expect(html).toContain('<a href="/contact">link</a>');
+    expect(html).toContain("<ul><li>one</li><li>two</li></ul>");
+    expect(html).toContain("<blockquote>");
+  });
+  it("converts markdown tables to real HTML tables", () => {
+    const html = markdownToHtml("| Tool | Price |\n|---|---|\n| Grok Build | $8 |\n| Claude Code | $20 |");
+    expect(html).toContain("<table>");
+    expect(html).toContain("<th>Tool</th>");
+    expect(html).toContain("<td>Claude Code</td>");
+    expect(sanitizeBlogHtml(html)).toContain("<table>");
+  });
+  it("escapes raw HTML and keeps code fences literal", () => {
+    const html = markdownToHtml("```\nconst x = '<b>hi</b>';\n```\n\n<script>alert(1)</script> text");
+    expect(html).toContain("<pre><code>");
+    expect(html).not.toContain("<script>");
+  });
+});
