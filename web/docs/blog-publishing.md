@@ -57,3 +57,20 @@ npm run typecheck
 npm test
 npm run build
 ```
+
+## Media durability (uploads survive redeploys)
+
+Hostinger redeploys replace the app directory, so files under
+`<app>/.data/uploads` are wiped on every deploy. Uploads therefore also
+keep a durable copy of their compressed bytes in the database
+(`media_assets.data`, images/PDFs up to 8 MB; videos excluded), and
+`/api/media/...` serves local disk first, then the DB copy, with
+`Cache-Control: public, max-age=31536000, immutable` so browsers/CDN
+cache each file for a year and Neon compute rarely wakes. A missing file
+returns a 404 placeholder image (short cache), never an INTERNAL error.
+
+Optional belt-and-braces: set `STORAGE_LOCAL_DIR` in hPanel environment
+variables to an absolute path outside the deploy directory, e.g.
+`/home/<hostinger-user>/zaincodes-uploads`, so local files (including
+videos) also persist across redeploys. No env change is required for
+blog/project/brand images or the resume PDF.

@@ -1,4 +1,4 @@
-import { createLocalStorageAdapter } from "./local";
+import { createLocalStorageAdapter, hasPersistentLocalDir, isValidStorageKey } from "./local";
 import { createS3StorageAdapter } from "./s3";
 import type { StorageAdapter, StorageKind } from "./types";
 
@@ -48,6 +48,15 @@ export function getStorage(): StorageAdapter {
     return cached;
   }
   throw new Error(`Unsupported STORAGE_DRIVER "${mode}". Use local, s3, or r2.`);
+}
+
+export { isValidStorageKey };
+
+/** True when uploaded files survive a redeploy without DB fallback. */
+export function storageIsDurable() {
+  const mode = storageDriverName();
+  if (mode === "s3" || mode === "r2") return true;
+  return mode === "local" && hasPersistentLocalDir();
 }
 
 export function storageDriverName() {
