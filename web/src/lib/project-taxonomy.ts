@@ -2,18 +2,32 @@
 
 export const WORK_CONTEXTS = [
   {
-    id: "client",
-    slug: "client-company",
-    label: "Client & Company",
-    short: "Client",
-    blurb: "Products shipped for companies, teams, and paying clients.",
+    id: "personal",
+    slug: "personal",
+    label: "Personal",
+    short: "Personal",
+    blurb: "Independent builds and personal products.",
   },
   {
-    id: "personal",
-    slug: "freelance-personal",
-    label: "Freelance & Personal",
+    id: "freelance",
+    slug: "freelance",
+    label: "Freelance",
     short: "Freelance",
-    blurb: "Independent builds, experiments, and freelance commissions.",
+    blurb: "Freelance commissions and independent client deliveries.",
+  },
+  {
+    id: "client",
+    slug: "client-company",
+    label: "Clients",
+    short: "Clients",
+    blurb: "Products shipped directly for companies and paying clients.",
+  },
+  {
+    id: "organization",
+    slug: "organization",
+    label: "Organization",
+    short: "Organization",
+    blurb: "Products engineered within organizations such as Kodex Technologies.",
   },
 ] as const;
 
@@ -87,7 +101,7 @@ export type ProjectTypeRecord = {
 };
 
 export function isWorkContext(value: string | null | undefined): value is WorkContextId {
-  return value === "client" || value === "personal";
+  return value === "client" || value === "personal" || value === "freelance" || value === "organization";
 }
 
 export function isAssignedWorkContext(value: string | null | undefined): value is WorkContextId {
@@ -96,7 +110,7 @@ export function isAssignedWorkContext(value: string | null | undefined): value i
 
 /** Never invent ownership — empty/unknown stays unassigned. */
 export function normalizeWorkContext(value: string | null | undefined): WorkContextId | "unassigned" {
-  if (value === "client" || value === "personal") return value;
+  if (isWorkContext(value)) return value;
   return "unassigned";
 }
 
@@ -109,15 +123,19 @@ export function workContextLabel(value: string | null | undefined) {
 export function workContextFromGroupSlug(group: string | null | undefined): WorkContextId | null {
   const raw = slugifyCategory(group || "");
   if (!raw) return null;
-  if (raw === "client-company" || raw === "client") return "client";
-  if (raw === "freelance-personal" || raw === "personal" || raw === "freelance") return "personal";
+  if (raw === "client-company" || raw === "client" || raw === "clients") return "client";
+  if (raw === "freelance-personal" || raw === "personal") return "personal";
+  if (raw === "freelance") return "freelance";
+  if (raw === "organization" || raw === "org") return "organization";
   return null;
 }
 
 export function groupSlugForContext(value: string | null | undefined) {
   const id = normalizeWorkContext(value);
   if (id === "client") return "client-company";
-  if (id === "personal") return "freelance-personal";
+  if (id === "personal") return "personal";
+  if (id === "freelance") return "freelance";
+  if (id === "organization") return "organization";
   return null;
 }
 
@@ -280,9 +298,12 @@ export function projectMatchesType(p: WorkLike, typeSlug: string | null | undefi
 }
 
 export function projectMatchesGroup(p: WorkLike, groupSlug: string | null | undefined) {
+  const raw = slugifyCategory(groupSlug || "");
   const want = workContextFromGroupSlug(groupSlug);
   if (!want) return true;
-  return normalizeWorkContext(p.workContext) === want;
+  const actual = normalizeWorkContext(p.workContext);
+  if (raw === "freelance-personal") return actual === "personal" || actual === "freelance";
+  return actual === want;
 }
 
 export function filterProjects<T extends WorkLike>(

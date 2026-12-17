@@ -2,11 +2,19 @@
   "name": "web",
   "version": "0.1.0",
   "private": true,
+  "engines": {
+    "node": ">=20.0.0 <25.0.0"
+  },
   "scripts": {
     "dev": "next dev --turbopack -p 3001",
-    "build": "next build",
-    "start": "next start -p 3001",
+    "build": "next build --webpack",
+    "start": "next start",
+    "start:local": "next start -p 3001",
     "lint": "eslint",
+    "hostinger:zip": "node scripts/export-hostinger-zip.mjs",
+    "hostinger:sync": "node scripts/sync-hostinger-branch.mjs",
+    "validate:blogs": "tsx scripts/validate-blog-posts.ts",
+    "sync:blogs": "tsx scripts/sync-blog-posts.ts",
     "seed": "tsx --env-file=.env.local scripts/seed.ts",
     "backup:db": "tsx --env-file=.env.local scripts/backup-db.ts",
     "smoke": "node --env-file=.env.local scripts/smoke-api.mjs",
@@ -38,16 +46,20 @@
     "isomorphic-dompurify": "^3.19.0",
     "jose": "^6.2.15",
     "jsdom": "^29.1.1",
+    "lucide-react": "^1.89.0",
     "motion": "^14.10.1",
-    "next": "^16.4.5",
+    "next": "^16.5.2",
     "postgres": "^4.1.0",
     "react": "19.1.0",
     "react-dom": "19.1.0",
+    "sharp": "0.35.5",
     "simple-icons": "^16.36.0",
+    "zaincodes": "file:..",
     "zod": "^4.6.7"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3",
+    "@tailwindcss/postcss": "^4.3.5",
     "@types/bcryptjs": "^2.4.6",
     "@types/dompurify": "^3.0.5",
     "@types/node": "^20",
@@ -57,9 +69,11 @@
     "drizzle-kit": "^0.31.11",
     "eslint": "^9",
     "eslint-config-next": "15.5.4",
+    "postcss": "^8.5.34",
+    "tailwindcss": "^4.3.5",
     "tsx": "^4.23.15",
     "typescript": "^5",
-    "vitest": "^3.2.4",
+    "vitest": "^3.2.6",
     "wrangler": "^4.158.0"
   }
 }

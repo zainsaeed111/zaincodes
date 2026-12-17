@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { OG_COVER, SITE_URL } from "@/lib/site";
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import {
@@ -6,7 +7,9 @@ import {
   getPublishedPostBySlug,
   listRelatedPosts,
 } from "@/lib/blog/queries";
-import { extractHeadings, injectHeadingIds } from "@/lib/blog/sanitize";
+import { extractHeadings, htmlToPlainText, injectHeadingIds } from "@/lib/blog/sanitize";
+import { getMonetizationConfig, splitArticleForMidSlot } from "@/lib/blog/monetization";
+import { BlogAdSlot } from "@/components/blog/BlogAdSlot";
 import { ShareButtons } from "@/components/blog/ShareButtons";
 
 export const dynamic = "force-dynamic";
@@ -35,7 +38,7 @@ export async function generateMetadata({
       title,
       description,
       type: "article",
-      images: post.ogImageUrl || post.featuredImageUrl ? [post.ogImageUrl || post.featuredImageUrl!] : undefined,
+      images: [post.ogImageUrl || post.featuredImageUrl || OG_COVER.url],
     },
   };
 }
@@ -48,19 +51,36 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
 
   const html = injectHeadingIds(post.bodyHtml || post.body || "");
   const headings = extractHeadings(html);
-  const related = await listRelatedPosts(post.id, post.categoryId, 3);
-  const tags = await getPostTagNames(post.id);
-  const site = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3001";
+  const [related, tags, monetization] = await Promise.all([
+    listRelatedPosts(post.id, post.categoryId, 3),
+    getPostTagNames(post.id),
+    getMonetizationConfig(),
+  ]);
+  const site = SITE_URL;
+  const wordCount = htmlToPlainText(html).split(/\s+/).filter(Boolean).length;
+  const [htmlBeforeAd, htmlAfterAd] = splitArticleForMidSlot(html);
+  const slotTop = process.env.NEXT_PUBLIC_ADSENSE_SLOT_TOP?.trim() || null;
+  const slotMid = process.env.NEXT_PUBLIC_ADSENSE_SLOT_MID?.trim() || null;
+  const slotBottom = process.env.NEXT_PUBLIC_ADSENSE_SLOT_BOTTOM?.trim() || null;
+  const publishedMs = post.publishedAt ? new Date(post.publishedAt).getTime() : 0;
+  const updatedMs = post.updatedAt ? new Date(post.updatedAt).getTime() : 0;
+  const showUpdated = updatedMs > 0 && publishedMs > 0 && updatedMs - publishedMs > 86_400_000;
 
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "BlogPosting",
+    url: `${site}/blog/${post.slug}`,
+    inLanguage: "en",
     headline: post.seoTitle || post.title,
     description: post.seoDescription || post.excerpt,
     datePublished: post.publishedAt,
     dateModified: post.updatedAt,
+    wordCount,
+    articleSection: post.categoryName || undefined,
+    keywords: tags.length ? tags.map((t) => t.name).join(", ") : undefined,
     image: post.ogImageUrl || post.featuredImageUrl || undefined,
-    author: { "@type": "Person", name: post.authorName || "Zain Saeed" },
+    author: { "@type": "Person", "@id": `${site}/#person`, name: post.authorName || "Zain Saeed" },
+    publisher: { "@id": `${site}/#person` },
     mainEntityOfPage: `${site}/blog/${post.slug}`,
   };
 
@@ -100,11 +120,26 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
           <p className="blog-meta">
             {post.categoryName || "Article"} · {post.readingMinutes || 1} min read
             {post.publishedAt ? ` · ${new Date(post.publishedAt).toLocaleDateString()}` : ""}
+            {showUpdated ? ` · Updated ${new Date(post.updatedAt).toLocaleDateString()}` : ""}
           </p>
           <h1>{post.title}</h1>
           <p className="blog-author">By {post.authorName || "Zain Saeed"}</p>
           {post.excerpt ? <p className="blog-deck">{post.excerpt}</p> : null}
         </header>
+
+        {monetization.enabled && monetization.affiliateDisclosure ? (
+          <p className="blog-disclosure">
+            <strong>Disclosure:</strong> {monetization.affiliateDisclosure}{" "}
+            <Link href="/disclaimer">Read full disclosure</Link>.
+          </p>
+        ) : null}
+
+        <BlogAdSlot
+          enabled={monetization.enabled}
+          clientId={monetization.adsenseClientId}
+          slotId={slotTop}
+          minHeight={100}
+        />
 
         {post.featuredImageUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
@@ -131,8 +166,28 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
             <div />
           )}
 
-          <div className="blog-prose" dangerouslySetInnerHTML={{ __html: html }} />
+          <div className="blog-article-body">
+            <div className="blog-prose" dangerouslySetInnerHTML={{ __html: htmlBeforeAd }} />
+            {htmlAfterAd ? (
+              <>
+                <BlogAdSlot
+                  enabled={monetization.enabled}
+                  clientId={monetization.adsenseClientId}
+                  slotId={slotMid}
+                  minHeight={250}
+                />
+                <div className="blog-prose" dangerouslySetInnerHTML={{ __html: htmlAfterAd }} />
+              </>
+            ) : null}
+          </div>
         </div>
+
+        <BlogAdSlot
+          enabled={monetization.enabled}
+          clientId={monetization.adsenseClientId}
+          slotId={slotBottom}
+          minHeight={120}
+        />
 
         <div className="blog-share">
           <ShareButtons url={`${site}/blog/${post.slug}`} title={post.title} />
@@ -146,10 +201,23 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
           </div>
         ) : null}
 
+        <aside className="blog-author-card" aria-label="About the author">
+          <p className="mono-label">Written by</p>
+          <h2>{post.authorName || "Zain Saeed"}</h2>
+          <p>
+            {post.authorBio ||
+              "Software Engineer & Mobile Application Developer specializing in Android (Kotlin), Flutter, React Native, and Next.js production systems."}
+          </p>
+          <div className="blog-author-links">
+            <Link href="/about">About Zain</Link>
+            <Link href="/projects">View Projects</Link>
+          </div>
+        </aside>
+
         <aside className="blog-cta">
           <h2>Need a product built?</h2>
           <p>ZainCodes ships web, full-stack, and mobile systems with clear architecture.</p>
-          <Link className="btn" href="/#contact">
+          <Link className="btn" href="/contact">
             Start a project
           </Link>
         </aside>

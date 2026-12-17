@@ -26,6 +26,7 @@ const patchSchema = z.object({
       footerBlurb: z.string().max(1000).nullable().optional(),
       resumeLink: z.string().max(500).nullable().optional(),
       logoUrl: z.string().max(500).nullable().optional(),
+      showSliderControls: z.union([z.boolean(), z.number().int().min(0).max(1)]).optional(),
     })
     .optional(),
   hero: z
@@ -148,9 +149,19 @@ export async function PUT(req: NextRequest) {
     const body = parsed.data;
 
     if (body.settings) {
+      const settingsPayload = {
+        ...body.settings,
+        showSliderControls:
+          body.settings.showSliderControls === undefined
+            ? undefined
+            : body.settings.showSliderControls === true || body.settings.showSliderControls === 1
+              ? 1
+              : 0,
+        updatedAt: new Date(),
+      };
       const [row] = await db.select().from(siteSettings).limit(1);
-      if (row) await db.update(siteSettings).set({ ...body.settings, updatedAt: new Date() }).where(eq(siteSettings.id, row.id));
-      else await db.insert(siteSettings).values({ brandName: "ZainCodes", ...body.settings });
+      if (row) await db.update(siteSettings).set(settingsPayload).where(eq(siteSettings.id, row.id));
+      else await db.insert(siteSettings).values({ brandName: "ZainCodes", ...settingsPayload });
     }
 
     if (body.hero) {

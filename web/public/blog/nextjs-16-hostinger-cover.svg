@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" fill="none">
+  <rect width="1200" height="630" fill="#FAF7F1"/>
+  <defs>
+    <pattern id="dots" width="28" height="28" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.4" fill="#191410" opacity="0.14"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="630" fill="url(#dots)"/>
+
+  <path d="M210 470h780c74 0 134-58 134-130 0-62-44-114-104-127-10-118-110-209-232-209-95 0-178 55-216 135-14-3-29-5-44-5-86 0-156 69-156 155 0 92 66 181 138 181Z" fill="#F1EBE1" stroke="#D9480F" stroke-opacity="0.28" stroke-width="2" transform="translate(40 60) scale(0.92)"/>
+
+  <g transform="translate(100 105)">
+    <rect width="1000" height="420" rx="24" fill="#FFFFFF" stroke="#D8CEC0" stroke-width="2"/>
+    <rect width="1000" height="54" rx="24" fill="#F6F1E9"/>
+    <rect y="30" width="1000" height="24" fill="#F6F1E9"/>
+    <line x1="0" y1="54" x2="1000" y2="54" stroke="#E6DDD0" stroke-width="2"/>
+    <circle cx="32" cy="27" r="6" fill="#D9480F"/>
+    <circle cx="52" cy="27" r="6" fill="#B4AA9C"/>
+    <circle cx="72" cy="27" r="6" fill="#B4AA9C"/>
+    <text x="104" y="33" font-family="ui-monospace, Menlo, monospace" font-size="16" font-weight="600" fill="#5C5347">zaincodes.tech · production-deploy-fix</text>
+
+    <g transform="translate(56 96)">
+      <rect width="268" height="122" rx="16" fill="#FFF2E9" stroke="#D9480F" stroke-width="2"/>
+      <text x="24" y="42" font-family="ui-monospace, Menlo, monospace" font-size="14" font-weight="700" fill="#B93A08">STEP 01 · BUILD</text>
+      <text x="24" y="76" font-family="system-ui, sans-serif" font-size="24" font-weight="700" fill="#191410">Next.js 16.5</text>
+      <text x="24" y="102" font-family="ui-monospace, Menlo, monospace" font-size="15" fill="#5C5347">next build --webpack</text>
+    </g>
+
+    <path d="M332 157 H388" stroke="#D9480F" stroke-width="3" stroke-dasharray="6 6"/>
+    <circle cx="388" cy="157" r="5" fill="#D9480F"/>
+
+    <g transform="translate(396 96)">
+      <rect width="268" height="122" rx="16" fill="#FAF7F1" stroke="#191410" stroke-opacity="0.22" stroke-width="2"/>
+      <text x="24" y="42" font-family="ui-monospace, Menlo, monospace" font-size="14" font-weight="700" fill="#5C5347">STEP 02 · BRANCH</text>
+      <text x="24" y="76" font-family="system-ui, sans-serif" font-size="24" font-weight="700" fill="#191410">Git Subtree</text>
+      <text x="24" y="102" font-family="ui-monospace, Menlo, monospace" font-size="15" fill="#5C5347">web/ -&gt; hostinger</text>
+    </g>
+
+    <path d="M672 157 H728" stroke="#D9480F" stroke-width="3" stroke-dasharray="6 6"/>
+    <circle cx="728" cy="157" r="5" fill="#D9480F"/>
+
+    <g transform="translate(736 96)">
+      <rect width="208" height="122" rx="16" fill="#191410"/>
+      <text x="22" y="42" font-family="ui-monospace, Menlo, monospace" font-size="14" font-weight="700" fill="#FFA76F">STEP 03 · LIVE</text>
+      <text x="22" y="76" font-family="system-ui, sans-serif" font-size="24" font-weight="700" fill="#FAF7F1">Hostinger</text>
+      <text x="22" y="102" font-family="ui-monospace, Menlo, monospace" font-size="15" fill="#B4AA9C">Node 22 + Neon</text>
+    </g>
+
+    <rect x="56" y="256" width="888" height="114" rx="14" fill="#161310"/>
+    <text x="84" y="294" font-family="ui-monospace, Menlo, monospace" font-size="16" fill="#FFA76F">$ Error [TurbopackInternalError]: Failed to write app endpoint /page</text>
+    <text x="84" y="324" font-family="ui-monospace, Menlo, monospace" font-size="16" fill="#B4AA9C">Fixed -&gt; &quot;build&quot;: &quot;next build --webpack&quot; + 32-char AUTH_SECRET + DATABASE_URL</text>
+    <text x="84" y="352" font-family="ui-monospace, Menlo, monospace" font-size="15" fill="#4ADE80">✓ Compiled 22/22 routes cleanly on Node.js 22</text>
+  </g>
+</svg>

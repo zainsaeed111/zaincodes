@@ -36,13 +36,8 @@ function applyDomTheme(theme: ResolvedTheme) {
   const el = document.documentElement;
   el.setAttribute("data-theme", theme);
   el.style.colorScheme = theme;
-  el.style.backgroundColor = theme === "light" ? "#f8fafc" : "#070a12";
 }
 
-function readSystemDark() {
-  if (typeof window === "undefined") return false;
-  return window.matchMedia("(prefers-color-scheme: dark)").matches;
-}
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
   // SSR-safe defaults only — read localStorage after mount to avoid hydration mismatch.

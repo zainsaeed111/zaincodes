@@ -37,4 +37,4 @@ Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/bui
 
 ## Blog publishing & CI/CD
 
-See [docs/blog-publishing.md](docs/blog-publishing.md) — how to publish an article manually (Markdown paste, Ctrl+K links, cover upload) and how CI gates merges while the platform auto-deploys `main`.
+See [docs/blog-publishing.md](docs/blog-publishing.md) — how to publish an article manually (Markdown paste, Ctrl+K links, cover upload, auto image compression) and how CI gates merges while Hostinger auto-deploys the `hostinger` branch. AI agents: read [docs/blog-agent-instructions.md](docs/blog-agent-instructions.md) before writing blogs or changing code.

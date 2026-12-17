@@ -5,8 +5,10 @@ import { drizzle as drizzleNeon } from "drizzle-orm/neon-http";
 import fs from "node:fs";
 import path from "node:path";
 import * as schema from "./schema";
+import { applySpecMigration } from "./spec-sync";
+import { syncRepoBlogPosts } from "./repo-blog-sync";
 
-const SCHEMA_VERSION = "phase8-blog-cms-v6";
+const SCHEMA_VERSION = "phase18-initial-blog-and-hero-v16";
 
 type NeonSql = ReturnType<typeof neon>;
 type AppDb = ReturnType<typeof drizzlePglite<typeof schema>> | ReturnType<typeof drizzleNeon<typeof schema>>;
@@ -185,6 +187,7 @@ CREATE TABLE IF NOT EXISTS site_settings (
   footer_blurb TEXT,
   resume_link TEXT,
   logo_url TEXT,
+  show_slider_controls INTEGER NOT NULL DEFAULT 0,
   blog_monetization_enabled INTEGER NOT NULL DEFAULT 0,
   adsense_client_id TEXT,
   affiliate_disclosure TEXT,
@@ -255,6 +258,8 @@ CREATE TABLE IF NOT EXISTS contact_messages (
   name TEXT NOT NULL,
   email TEXT NOT NULL,
   platform TEXT,
+  existing_stack TEXT,
+  budget TEXT,
   message TEXT NOT NULL,
   status TEXT NOT NULL DEFAULT 'new',
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
@@ -306,6 +311,7 @@ CREATE TABLE IF NOT EXISTS projects (
   title TEXT NOT NULL,
   category TEXT NOT NULL,
   work_context TEXT NOT NULL DEFAULT 'client',
+  organizations JSONB NOT NULL DEFAULT '[]'::jsonb,
   category_icon TEXT,
   description TEXT,
   long_description TEXT,
@@ -617,6 +623,7 @@ async function seedProjectTaxonomy(client: Migrator) {
 async function applyAdditiveProjectMigrations(client: Migrator) {
   await addColumn(client, "projects", "preview_style", "TEXT DEFAULT 'banner'");
   await addColumn(client, "projects", "work_context", "TEXT NOT NULL DEFAULT 'client'");
+  await addColumn(client, "projects", "organizations", "JSONB NOT NULL DEFAULT '[]'::jsonb");
   await addColumn(client, "projects", "category_icon", "TEXT");
   await addColumn(client, "projects", "video_poster_url", "TEXT");
   await addColumn(client, "projects", "showcase_mode", "TEXT NOT NULL DEFAULT 'static'");
@@ -695,6 +702,7 @@ async function applySchema() {
     // Idempotent DDL — safe to re-run after code upgrades (PGlite local or external Postgres).
     await client.exec(CREATE_SQL);
     await addColumn(client, "site_settings", "logo_url", "TEXT");
+    await addColumn(client, "site_settings", "show_slider_controls", "INTEGER NOT NULL DEFAULT 0");
     await addColumn(client, "site_settings", "blog_monetization_enabled", "INTEGER NOT NULL DEFAULT 0");
     await addColumn(client, "site_settings", "adsense_client_id", "TEXT");
     await addColumn(client, "site_settings", "affiliate_disclosure", "TEXT");
@@ -705,9 +713,10 @@ async function applySchema() {
       // ignore
     }
     await addColumn(client, "hero_content", "badge_enabled", "INTEGER NOT NULL DEFAULT 1");
+    await addColumn(client, "contact_messages", "existing_stack", "TEXT");
+    await addColumn(client, "contact_messages", "budget", "TEXT");
+    await applyAdditiveProjectMigrations(client);
   }
-
-  await applyAdditiveProjectMigrations(client);
 
   if (alreadyMigrated) {
     globalForDb.appliedSchemaVersion = SCHEMA_VERSION;
@@ -803,13 +812,22 @@ async function applySchema() {
     [SCHEMA_VERSION],
   );
   if (!existing.rows.length) {
+    // Only apply spec sync when upgrading a seeded database (projects already exist),
+    // leaving fresh empty test databases cleanly unseeded until explicitly seeded.
+    const existingCount = await client.query<{ cnt: number }>("SELECT COUNT(*)::int AS cnt FROM projects");
+    if ((existingCount.rows[0]?.cnt ?? 0) > 0) {
+      await applySpecMigration(client);
+    }
     await client.query("INSERT INTO schema_migrations (version) VALUES ($1)", [SCHEMA_VERSION]);
+  }
+  if (process.env.NODE_ENV !== "test" && !process.env.VITEST) {
+    await syncRepoBlogPosts(client, getWebRoot());
   }
   globalForDb.appliedSchemaVersion = SCHEMA_VERSION;
 }
 
-export async function ensureSchema() {
-  await ensurePostgresFromBindings();
+export async function ensureSchema({ resolveBindings = true } = {}) {
+  if (resolveBindings) await ensurePostgresFromBindings();
   if (globalForDb.appliedSchemaVersion === SCHEMA_VERSION && globalForDb.schemaReady) {
     await globalForDb.schemaReady;
     return;
@@ -820,6 +838,12 @@ export async function ensureSchema() {
     throw err;
   });
   await globalForDb.schemaReady;
+}
+
+export async function syncRepoPostsNow(force = false) {
+  await ensureSchema();
+  const client = getMigrator();
+  return syncRepoBlogPosts(client, getWebRoot(), { force });
 }
 
 export type Db = ReturnType<typeof getDb>;
