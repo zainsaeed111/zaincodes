@@ -7,7 +7,7 @@ import { ProjectCover } from "@/components/ProjectCover";
 import { StructuredData } from "@/components/StructuredData";
 import { listPublishedProjects } from "@/lib/content";
 import { getService } from "@/lib/services-content";
-import { breadcrumb, SITE_URL } from "@/lib/site";
+import { breadcrumb, OG_COVER, SITE_URL } from "@/lib/site";
 
 export const revalidate = 3600;
 
@@ -17,8 +17,11 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   if (!service) return { title: "Services" };
   return {
     title: { absolute: service.metaTitle },
-    description: service.summary,
+    description: service.metaDescription,
+    keywords: service.keywords,
     alternates: { canonical: `/services/${slug}` },
+    openGraph: { type: "website", title: service.metaTitle, description: service.metaDescription, url: `/services/${slug}`, images: [OG_COVER] },
+    twitter: { card: "summary_large_image", title: service.metaTitle, description: service.metaDescription, images: [OG_COVER.url] },
   };
 }
 
@@ -145,6 +148,18 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
                 </article>
               ))}
             </div>
+          </section>
+        ) : null}
+
+        {service.relatedPosts.length ? (
+          <section className="service-proof">
+            <p className="eyebrow">From the blog</p>
+            <h2>Related guides</h2>
+            <ul className="case-list">
+              {service.relatedPosts.map((post) => (
+                <li key={post.href}><Link href={post.href}>{post.title}</Link></li>
+              ))}
+            </ul>
           </section>
         ) : null}
 

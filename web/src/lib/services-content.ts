@@ -10,6 +10,9 @@ export type ServicePage = {
   slug: string;
   title: string;
   metaTitle: string;
+  metaDescription: string;
+  keywords: string[];
+  relatedPosts: Array<{ title: string; href: string }>;
   summary: string;
   intent: string;
   scope: string[];
@@ -23,7 +26,11 @@ export const SERVICE_PAGES: ServicePage[] = [
   {
     slug: "android-app-development",
     title: "Native Android Development",
-    metaTitle: "Freelance Android Developer | Zain Saeed",
+    metaTitle: "Hire a Remote Android Developer (Kotlin) | Zain Saeed",
+    metaDescription:
+      "Hire Zain Saeed, a remote Android developer (Kotlin/Java, MVVM, Hilt, Media3) with production apps at 10K+ downloads. Available for contracts worldwide.",
+    keywords: ["hire android developer", "remote kotlin developer", "freelance android developer"],
+    relatedPosts: [{"title": "Fix Google Play 16 KB page size warning in Flutter", "href": "/blog/flutter-16-kb-page-size-google-play-fix-2027"}],
     summary:
       "Build and improve Android apps using Kotlin and Java, with API integration, maintainable architecture and offline functionality. I can help extend an existing app or implement a defined feature.",
     intent: "Teams and founders looking for a freelance Android or Kotlin developer.",
@@ -62,7 +69,11 @@ export const SERVICE_PAGES: ServicePage[] = [
   {
     slug: "flutter-app-development",
     title: "Flutter App Development",
-    metaTitle: "Flutter App Development Services | Zain Saeed",
+    metaTitle: "Hire a Remote Flutter Developer | Zain Saeed",
+    metaDescription:
+      "Hire a remote Flutter developer for iOS and Android apps: Riverpod/GetX, Stripe payments, marketplace and booking workflows. Available worldwide.",
+    keywords: ["hire flutter developer", "remote flutter developer", "flutter app development services"],
+    relatedPosts: [{"title": "Fix Google Play 16 KB page size warning in Flutter", "href": "/blog/flutter-16-kb-page-size-google-play-fix-2027"}, {"title": "Cursor is now Grok Build: switch to Claude Code?", "href": "/blog/cursor-is-now-grok-build-claude-code-2027"}],
     summary:
       "Develop cross-platform mobile features, marketplace workflows and responsive interfaces using Flutter and Dart. My experience includes GetX, Riverpod, Provider and Stripe workflows.",
     intent: "Startups and product teams seeking Flutter app development services.",
@@ -97,7 +108,11 @@ export const SERVICE_PAGES: ServicePage[] = [
   {
     slug: "react-native-development",
     title: "React Native Development",
-    metaTitle: "React Native Expo Developer | Zain Saeed",
+    metaTitle: "Hire a React Native (Expo) Developer | Zain Saeed",
+    metaDescription:
+      "Remote React Native and Expo developer for staff, booking and operations apps in TypeScript. Production hospitality app on Play Store and App Store.",
+    keywords: ["hire react native developer", "expo developer", "react native app development"],
+    relatedPosts: [],
     summary:
       "Build mobile features and API-connected interfaces using React Native, Expo and TypeScript.",
     intent: "Product teams hiring a React Native and Expo developer for mobile workflows.",
@@ -131,7 +146,11 @@ export const SERVICE_PAGES: ServicePage[] = [
   {
     slug: "web-app-development",
     title: "Web and SaaS Development",
-    metaTitle: "React & Next.js SaaS Developer | Zain Saeed",
+    metaTitle: "Hire a Next.js / SaaS Developer | Zain Saeed",
+    metaDescription:
+      "Remote React and Next.js developer for SaaS dashboards, booking portals and multi-role web apps, with NestJS and Cloudflare backends.",
+    keywords: ["hire next.js developer", "saas development services", "remote react developer"],
+    relatedPosts: [{"title": "Deploy Next.js 16 on Hostinger: fix Turbopack", "href": "/blog/deploy-nextjs-16-on-hostinger-fix-turbopack"}],
     summary:
       "Develop responsive web interfaces and multi-role business workflows using React, Next.js and Cloudflare technologies.",
     intent: "Founders and businesses building React, Next.js or Cloudflare-backed SaaS interfaces.",
@@ -165,7 +184,11 @@ export const SERVICE_PAGES: ServicePage[] = [
   {
     slug: "app-maintenance",
     title: "App Maintenance and Media",
-    metaTitle: "Android App Maintenance & ExoPlayer | Zain Saeed",
+    metaTitle: "Android App Maintenance and Rescue | Zain Saeed",
+    metaDescription:
+      "Android app maintenance, crash and ANR fixes, Media3 ExoPlayer, offline downloads and Play Store release rescue by a remote Kotlin developer.",
+    keywords: ["android app maintenance", "app rescue developer", "exoplayer developer"],
+    relatedPosts: [{"title": "Fix Google Play 16 KB page size warning", "href": "/blog/flutter-16-kb-page-size-google-play-fix-2027"}],
     summary:
       "Investigate mobile issues, extend existing features and integrate APIs. For media-focused products, I can contribute playback, signed-URL delivery and offline download workflows.",
     intent: "Teams needing Android app maintenance, API fixes or Media3 ExoPlayer media workflows.",
