@@ -8,9 +8,9 @@ import { ServiceIcon } from "@/components/brand/ServiceIcon";
 export const revalidate = 3600;
 
 export const metadata: Metadata = {
-  title: "Android, Flutter, React Native & Web Development Services | Zain Saeed",
+  title: { absolute: "Hire a Remote Mobile and Full-Stack Developer | Zain Saeed" },
   description:
-    "Explore Android, Flutter, React Native, web/SaaS and app maintenance services from Zain Saeed for remote teams and startup founders.",
+    "Hire Zain Saeed remotely for Android (Kotlin), Flutter, React Native, Next.js SaaS and app maintenance. Production apps, 10K+ downloads, available worldwide.",
   alternates: { canonical: "/services" },
 };
 
