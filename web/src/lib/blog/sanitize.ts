@@ -96,7 +96,19 @@ export function sanitizeBlogHtml(dirty: string | null | undefined): string {
     return `<${tag}${sanitizeAttributes(tag, rawAttrs || "")}>`;
   });
 
-  return html;
+  // Drop empty blocks the rich-text editor leaves behind (e.g. <li><p></p></li>
+  // renders as a stray bullet with a big gap). Repeat so nested empties collapse.
+  const emptyBlock =
+    /<(li|p|blockquote|h[1-4]|div|span|strong|em|b|i|u|s)(?:\s[^>]*)?>(?:\s|&nbsp;|<br>)*<\/\1>/gi;
+  let previous: string;
+  do {
+    previous = html;
+    html = html.replace(emptyBlock, "");
+  } while (html !== previous);
+  // Lists left with no items at all.
+  html = html.replace(/<(ul|ol)(?:\s[^>]*)?>\s*<\/\1>/gi, "");
+
+  return html.trim();
 }
 
 export function htmlToPlainText(html: string): string {

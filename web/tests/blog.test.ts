@@ -35,6 +35,14 @@ describe("blog sanitize", () => {
     expect(clean).toContain("<blockquote>");
   });
 
+  it("drops empty list items and blocks left by the rich-text editor", () => {
+    const html =
+      "<ul><li><p>One</p></li><li><p></p></li><li> </li><li><p>Two</p></li></ul>" +
+      "<p>&nbsp;</p><blockquote><p></p></blockquote><p>Real</p><ul><li><p></p></li></ul>";
+    const clean = sanitizeBlogHtml(html);
+    expect(clean).toBe("<ul><li><p>One</p></li><li><p>Two</p></li></ul><p>Real</p>");
+  });
+
   it("estimates reading time", () => {
     const html = `<p>${"word ".repeat(440)}</p>`;
     expect(estimateReadingMinutes(html)).toBeGreaterThanOrEqual(2);
