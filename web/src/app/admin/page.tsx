@@ -655,6 +655,7 @@ export default function AdminPage() {
             <label>WhatsApp E.164<input name="whatsappE164" defaultValue={settings.whatsappE164 || ""} placeholder="+923001234567" /></label>
             <label>Location<input name="location" defaultValue={contact.location || ""} /></label>
             <label>Footer blurb<textarea name="footerBlurb" rows={3} defaultValue={settings.footerBlurb || ""} /></label>
+            <p>Proof, starter offers ($99 audit / $149 booking page) and FAQ live in <code>web/src/lib/offer-content.ts</code> and render on the homepage and services page. Edit that one file to update them everywhere.</p>
             <label className="admin-check">
               <input
                 type="checkbox"

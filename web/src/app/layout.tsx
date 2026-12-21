@@ -31,7 +31,7 @@ export const metadata: Metadata = {
     template: "%s | Zain Saeed",
   },
   description:
-    "Software Engineer specializing in mobile apps (Flutter for cross-platform, Android Kotlin for native), web admin backends, and micro-SaaS products. Available remotely worldwide.",
+    "Software Engineer with 5+ years of production experience in mobile apps (Flutter, Android Kotlin), web backends and micro-SaaS products. Available remotely worldwide.",
   keywords: [
     "Zain Saeed",
     "ZainCodes",
@@ -126,7 +126,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                 url: SITE_URL,
                 jobTitle: "Software Engineer",
                 description:
-                  "Remote Software Engineer specializing in mobile apps (Flutter for cross-platform and Android Kotlin for native), full-stack web admin backends, and micro-SaaS products.",
+                  "Remote Software Engineer with 5+ years of production experience in mobile apps (Flutter for cross-platform and Android Kotlin for native), full-stack web admin backends, and micro-SaaS products.",
                 knowsAbout: [
                   "Android",
                   "Kotlin",

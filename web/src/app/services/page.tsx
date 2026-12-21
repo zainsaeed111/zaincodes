@@ -4,13 +4,16 @@ import { ArrowUpRight } from "lucide-react";
 import { listPublishedServices } from "@/lib/content";
 import { getService, SERVICE_ORDER } from "@/lib/services-content";
 import { ServiceIcon } from "@/components/brand/ServiceIcon";
+import { ProofOfferSection } from "@/components/ProofOfferSection";
+import { OFFER_FAQS } from "@/lib/offer-content";
+import { StructuredData } from "@/components/StructuredData";
 
 export const revalidate = 3600;
 
 export const metadata: Metadata = {
   title: { absolute: "Hire a Remote Mobile and Full-Stack Developer | Zain Saeed" },
   description:
-    "Hire Zain Saeed remotely for Android (Kotlin), Flutter, React Native, Next.js SaaS and app maintenance. Production apps, 10K+ downloads, available worldwide.",
+    "Hire Zain Saeed remotely: 5+ years Android (Kotlin), Flutter, React Native and Next.js. Production apps with 10K+ downloads, $99 audit and $149 booking page starter offers, available worldwide.",
   alternates: { canonical: "/services" },
 };
 
@@ -24,7 +27,8 @@ export default async function ServicesPage() {
           <h1>Development services</h1>
           <p>
             Android-first mobile engineering supported by Flutter, React Native, and modern React and Next.js web
-            applications.
+            applications. 5+ years of production experience, available remotely worldwide — start with a $99 audit
+            or a $149 booking page, or discuss a full project.
           </p>
         </header>
         <ol className="service-catalog">
@@ -55,6 +59,8 @@ export default async function ServicesPage() {
             );
           })}
         </ol>
+        <ProofOfferSection showFaq />
+        <StructuredData data={{"@context":"https://schema.org","@type":"FAQPage",mainEntity:OFFER_FAQS.map(({q,a})=>({"@type":"Question",name:q,acceptedAnswer:{"@type":"Answer",text:a}}))}} />
         <div className="case-cta-band">
           <h2>Discuss your project</h2>
           <Link href="/contact" className="btn">
