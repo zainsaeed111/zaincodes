@@ -495,25 +495,25 @@ select, .pg-filter-select, .contact-form select, .time-helper select {
 .proof-offer-lede{margin:0;max-width:46ch;color:var(--muted);font-size:1.02rem;line-height:1.65}
 .proof-offer-head--offer{margin-top:var(--space-6)}
 .proof-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin:0;padding:clamp(1rem,2.4vw,1.5rem);list-style:none;background:var(--ink);border:1px solid color-mix(in srgb,var(--ink) 88%,var(--accent));border-radius:calc(var(--radius) + 10px);box-shadow:0 32px 70px color-mix(in srgb,var(--ink) 18%,transparent)}
-.proof-grid>li{display:grid}
-.proof-card-reveal,.offer-card-reveal{display:grid;height:100%}
-.proof-card{display:flex;flex-direction:column;height:100%;padding:clamp(1.6rem,3vw,2.4rem);border:1px solid rgb(246 241 233/.13);border-radius:var(--radius);background:color-mix(in srgb,var(--neutral-2) 5%,var(--ink));color:var(--neutral-2);transition:transform .35s var(--ease),border-color .35s var(--ease),background .35s var(--ease)}
+.proof-grid>li{display:grid;min-width:0;max-width:100%}
+.proof-card-reveal,.offer-card-reveal{display:grid;height:100%;min-width:0;max-width:100%}
+.proof-card{display:flex;flex-direction:column;height:100%;min-width:0;max-width:100%;overflow-wrap:break-word;padding:clamp(1.6rem,3vw,2.4rem);border:1px solid rgb(246 241 233/.13);border-radius:var(--radius);background:color-mix(in srgb,var(--neutral-2) 5%,var(--ink));color:var(--neutral-2);transition:transform .35s var(--ease),border-color .35s var(--ease),background .35s var(--ease)}
 .proof-card:hover{transform:translateY(-5px);border-color:rgb(255 138 61/.55);background:color-mix(in srgb,var(--neutral-2) 8%,var(--ink))}
 .proof-card-top{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:2rem}
 .proof-card-icon{display:grid;place-items:center;width:46px;height:46px;border-radius:14px;border:1px solid rgb(255 138 61/.35);background:rgb(255 107 44/.12);color:var(--signal-4);transition:background .35s var(--ease),color .35s var(--ease)}
 .proof-card:hover .proof-card-icon{background:var(--accent);color:#fff}
-.proof-card-tag{font:600 .72rem/1.3 var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--neutral-4);text-align:right}
+.proof-card-tag{min-width:0;font:600 .72rem/1.3 var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--neutral-4);text-align:right;overflow-wrap:break-word}
 .proof-card-metric{margin:0 0 .55rem;font:700 clamp(2.1rem,3.6vw,2.9rem)/1 var(--font-display);letter-spacing:-.045em;color:#fff}
 .proof-card h3{margin:0 0 .6rem;font-size:1.28rem;letter-spacing:-.02em;color:var(--neutral-2)}
-.proof-card-what{margin:0;color:color-mix(in srgb,var(--neutral-2) 82%,transparent);font-size:.99rem;line-height:1.62;max-width:44ch}
-.proof-card-note{margin:.65rem 0 0;font-size:.9rem;line-height:1.55;color:var(--neutral-4)}
-.proof-card-link{margin-top:auto;padding-top:1.6rem;display:inline-flex;align-items:center;gap:.4rem;align-self:flex-start;min-height:44px;padding-inline:1rem;border:1px solid rgb(246 241 233/.22);border-radius:var(--radius-pill);font-weight:650;font-size:.93rem;color:#fff;text-decoration:none;transition:border-color .3s var(--ease),background .3s var(--ease)}
+.proof-card-what{margin:0;color:color-mix(in srgb,var(--neutral-2) 82%,transparent);font-size:.99rem;line-height:1.62;max-width:min(44ch,100%);overflow-wrap:break-word}
+.proof-card-note{margin:.65rem 0 1.6rem;font-size:.9rem;line-height:1.55;color:var(--neutral-4);max-width:100%;overflow-wrap:break-word}
+.proof-card-link{margin-top:auto;display:inline-flex;align-items:center;justify-content:center;gap:.4rem;align-self:flex-start;width:fit-content;max-width:100%;min-height:44px;padding:.65rem 1rem;white-space:normal;text-align:center;border:1px solid rgb(246 241 233/.22);border-radius:var(--radius-pill);font-weight:650;font-size:.93rem;color:#fff;text-decoration:none;transition:border-color .3s var(--ease),background .3s var(--ease)}
 .proof-card-link:hover{border-color:var(--signal-5);background:rgb(255 107 44/.14)}
 .proof-card-link:focus-visible,.offer-card-cta:focus-visible{outline:2px solid var(--signal-5);outline-offset:3px}
 .proof-card-link svg{transition:transform .3s var(--ease)}
 .proof-card-link:hover svg{transform:translate(2px,-2px)}
 .offer-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;align-items:stretch}
-.offer-card{display:flex;flex-direction:column;height:100%;padding:clamp(1.7rem,3vw,2.5rem);border:var(--hairline);border-radius:calc(var(--radius) + 6px);background:var(--bg-elevated);box-shadow:0 18px 44px color-mix(in srgb,var(--ink) 5%,transparent);transition:transform .35s var(--ease),border-color .35s var(--ease),box-shadow .35s var(--ease)}
+.offer-card{display:flex;flex-direction:column;height:100%;min-width:0;max-width:100%;overflow-wrap:break-word;padding:clamp(1.7rem,3vw,2.5rem);border:var(--hairline);border-radius:calc(var(--radius) + 6px);background:var(--bg-elevated);box-shadow:0 18px 44px color-mix(in srgb,var(--ink) 5%,transparent);transition:transform .35s var(--ease),border-color .35s var(--ease),box-shadow .35s var(--ease)}
 .offer-card:hover{transform:translateY(-5px);border-color:color-mix(in srgb,var(--accent) 45%,var(--border));box-shadow:0 28px 60px color-mix(in srgb,var(--ink) 10%,transparent)}
 .offer-card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;padding-bottom:1.3rem;margin-bottom:1.3rem;border-bottom:var(--hairline)}
 .offer-card-price{margin:0;font:700 clamp(2.6rem,4.5vw,3.6rem)/1 var(--font-display);letter-spacing:-.05em;color:var(--fg)}
@@ -533,6 +533,21 @@ select, .pg-filter-select, .contact-form select, .time-helper select {
 .proof-grid{padding:.8rem;gap:.8rem;border-radius:calc(var(--radius) + 4px)}
 .proof-card,.offer-card{padding:1.45rem}
 .proof-card-top{margin-bottom:1.5rem}
+}
+
+@media (max-width:480px){
+.proof-grid{padding:.65rem;gap:.65rem}
+.proof-card,.offer-card{padding:1.15rem}
+.proof-card-top{gap:.75rem;margin-bottom:1.25rem}
+.proof-card-icon{width:40px;height:40px;border-radius:12px;flex:none}
+.proof-card-tag{font-size:.66rem;letter-spacing:.05em}
+.proof-card-metric{font-size:1.8rem;overflow-wrap:break-word}
+.proof-card h3{font-size:1.15rem}
+.proof-card-what{font-size:.95rem;line-height:1.58}
+.proof-card-note{font-size:.87rem;margin-bottom:1.25rem}
+.proof-card-link{padding:.6rem .9rem;font-size:.9rem}
+.offer-card-price{font-size:2.35rem}
+.offer-card-tag{white-space:normal;text-align:center}
 }
 @media (prefers-reduced-motion:reduce){
 .proof-card,.offer-card,.proof-card-link,.proof-card-link svg,.proof-card-icon{transition:none}
