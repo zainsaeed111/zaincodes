@@ -3,6 +3,7 @@ import { eq } from "drizzle-orm";
 import { ensureSchema, getDb } from "@/db/client";
 import { blogCategories, blogPosts, projects } from "@/db/schema";
 import { SERVICE_PAGES } from "@/lib/services-content";
+import { repoPublishedPosts } from "@/lib/blog/queries";
 import { SITE_URL } from "@/lib/site";
 
 export const revalidate = 3600;
@@ -25,6 +26,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   let blogIndexRoutes: MetadataRoute.Sitemap = [];
   let blogRoutes: MetadataRoute.Sitemap = [];
   let categoryRoutes: MetadataRoute.Sitemap = [];
+  const mergedPosts = new Map<string, Date>();
   try {
     await ensureSchema();
     const db = getDb();
@@ -40,15 +42,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       .select({ slug: blogPosts.slug, publishedAt: blogPosts.publishedAt, updatedAt: blogPosts.updatedAt })
       .from(blogPosts)
       .where(eq(blogPosts.status, "published"));
+    for (const p of posts) mergedPosts.set(p.slug, p.updatedAt || p.publishedAt || new Date());
     if (posts.length > 0) {
-      blogIndexRoutes = ["/blog", "/blog/rss.xml"].map((path) => ({
-        url: `${base}${path}`,
-        lastModified: new Date(),
-      }));
-      blogRoutes = posts.map((p) => ({
-        url: `${base}/blog/${p.slug}`,
-        lastModified: p.updatedAt || p.publishedAt || new Date(),
-      }));
       const cats = await db.select({ id: blogCategories.id, slug: blogCategories.slug }).from(blogCategories);
       const usedCategoryIds = new Set(
         (await db.select({ categoryId: blogPosts.categoryId }).from(blogPosts).where(eq(blogPosts.status, "published")))
@@ -60,7 +55,22 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         .map((c) => ({ url: `${base}/blog/category/${c.slug}`, lastModified: new Date() }));
     }
   } catch {
-    // ignore during build without DB
+    // DB may be down (Neon allowance) — repo posts below still fill the sitemap.
+  }
+  // Merge repo posts (code-published, Neon-down fallback) so every live
+  // article is listed. The RSS feed is not a page and stays out.
+  for (const p of repoPublishedPosts()) {
+    if (!mergedPosts.has(p.slug)) {
+      const parsed = p.publishedAt ? new Date(p.publishedAt) : null;
+      mergedPosts.set(p.slug, parsed && !Number.isNaN(parsed.getTime()) ? parsed : new Date());
+    }
+  }
+  if (mergedPosts.size > 0) {
+    blogIndexRoutes = [{ url: `${base}/blog`, lastModified: new Date() }];
+    blogRoutes = [...mergedPosts.entries()].map(([slug, lastModified]) => ({
+      url: `${base}/blog/${slug}`,
+      lastModified,
+    }));
   }
 
   return [...coreRoutes, ...serviceRoutes, ...projectRoutes, ...blogIndexRoutes, ...blogRoutes, ...categoryRoutes];

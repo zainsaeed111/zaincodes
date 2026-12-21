@@ -236,7 +236,7 @@ const REPO_CATEGORY_NAMES: Record<string, string> = {
   "technology-trends-analysis": "Technology Trends & Analysis",
 };
 
-function repoPublishedPosts(): RepoBlogPost[] {
+export function repoPublishedPosts(): RepoBlogPost[] {
   try {
     return loadRepoBlogPosts(getWebRoot()).posts.filter((p) => p.status === "published");
   } catch {

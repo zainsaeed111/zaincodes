@@ -9,7 +9,7 @@ const DEFAULT_GREETING = "Hi, I'm Zain Saeed";
 const DEFAULT_SPECIALIZATION =
   "Mobile Apps (Flutter for Cross-Platform · Android Kotlin for Native) · Full-Stack & Micro-SaaS";
 const DEFAULT_SUBHEADLINE =
-  "I specialize in mobile application development—building cross-platform products with Flutter and native Android apps with Kotlin—backed by full-stack product engineering. With 4+ years of production experience, I ship micro-SaaS platforms, web admin backends, AI-enabled features, and scalable mobile & web apps remotely for international teams.";
+  "I specialize in mobile application development—building cross-platform products with Flutter and native Android apps with Kotlin—backed by full-stack product engineering. With 5+ years of production experience, I ship micro-SaaS platforms, web admin backends, AI-enabled features, and scalable mobile & web apps remotely for international teams.";
 
 export function HeroStage({
   avatarUrl,
@@ -43,8 +43,8 @@ export function HeroStage({
   const badgeText = badge?.trim() || DEFAULT_BADGE;
   const heroGreeting = greeting?.trim() || DEFAULT_GREETING;
   const heroTitle = headline?.trim() || DEFAULT_HEADLINE;
-  const heroLead = subheadline?.trim() || DEFAULT_SUBHEADLINE;
-  const yearsLabel = statYears && statYears >= 4 ? `${statYears}+` : "4+";
+  const heroLead = (subheadline?.trim() || DEFAULT_SUBHEADLINE).replace(/\b[1-4]\+ years/g, "5+ years");
+  const yearsLabel = statYears && statYears >= 5 ? `${statYears}+` : "5+";
   const projectsLabel = projectCount > 0 ? String(projectCount) : "10";
 
   return (

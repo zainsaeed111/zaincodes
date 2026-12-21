@@ -318,17 +318,17 @@ const SKILL_GROUPS = [
 export async function applySpecMigration(client: SpecMigrator) {
   const heroTitle = "Software Engineer";
   const heroDesc =
-    "I specialize in mobile application development—building cross-platform products with Flutter and native Android apps with Kotlin—backed by full-stack product engineering. With 4+ years of production experience, I ship micro-SaaS platforms, web admin backends, AI-enabled features, and scalable mobile & web apps remotely for international teams.";
+    "I specialize in mobile application development—building cross-platform products with Flutter and native Android apps with Kotlin—backed by full-stack product engineering. With 5+ years of production experience, I ship micro-SaaS platforms, web admin backends, AI-enabled features, and scalable mobile & web apps remotely for international teams.";
 
   const heroRows = await client.query<{ id: number }>("SELECT id FROM hero_content LIMIT 1");
   if (heroRows.rows.length) {
     await client.query(
-      "UPDATE hero_content SET badge = $1, badge_enabled = 1, greeting = $2, title = $3, description = $4, avatar_url = $5, stat_apps = 10, stat_years = 4, stat_satisfaction = 0, updated_at = NOW() WHERE id = $6",
+      "UPDATE hero_content SET badge = $1, badge_enabled = 1, greeting = $2, title = $3, description = $4, avatar_url = $5, stat_apps = 10, stat_years = 5, stat_satisfaction = 0, updated_at = NOW() WHERE id = $6",
       ["Available for Remote Contracts & Full-Time Roles", "Hi, I'm Zain Saeed", heroTitle, heroDesc, "/profile-hero.jpg", heroRows.rows[0].id],
     );
   } else {
     await client.query(
-      "INSERT INTO hero_content (badge, badge_enabled, greeting, title, description, avatar_url, stat_apps, stat_years, stat_satisfaction) VALUES ($1, 1, $2, $3, $4, $5, 10, 4, 0)",
+      "INSERT INTO hero_content (badge, badge_enabled, greeting, title, description, avatar_url, stat_apps, stat_years, stat_satisfaction) VALUES ($1, 1, $2, $3, $4, $5, 10, 5, 0)",
       ["Available for Remote Contracts & Full-Time Roles", "Hi, I'm Zain Saeed", heroTitle, heroDesc, "/profile-hero.jpg"],
     );
   }
