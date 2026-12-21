@@ -3,6 +3,7 @@ import { AboutSection } from "@/components/AboutSection";
 import { ContactSection } from "@/components/ContactSection";
 import { HeroStage } from "@/components/HeroStage";
 import { HowIWork } from "@/components/HowIWork";
+import { ProofOfferSection } from "@/components/ProofOfferSection";
 import { JourneySection } from "@/components/JourneySection";
 import { ServicesShowcase } from "@/components/ServicesShowcase";
 import { SkillsShowcase } from "@/components/SkillsShowcase";
@@ -19,7 +20,7 @@ export const revalidate = 3600;
 export const metadata: Metadata = {
   title: { absolute: "Zain Saeed | Software Engineer (Mobile & Full-Stack)" },
   description:
-    "Software Engineer specializing in mobile apps (Flutter for cross-platform, Android Kotlin for native), web admin backends, and micro-SaaS products. Available remotely worldwide.",
+    "Software Engineer with 5+ years of production experience in mobile apps (Flutter, Android Kotlin), web backends and micro-SaaS. Fixed-price audit and booking page offers. Available remotely worldwide.",
   alternates: { canonical: "/" },
 };
 
@@ -94,6 +95,7 @@ export default async function HomePage() {
           href: s.href || null,
         }))}
       />
+      <ProofOfferSection />
       <SkillsShowcase categories={content.skills || []} />
       <JourneySection experience={content.experience || []} education={content.education || []} projects={projects} />
       <HowIWork />

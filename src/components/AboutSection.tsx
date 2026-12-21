@@ -3,7 +3,7 @@ import { ArrowUpRight } from "lucide-react";
 import { Reveal } from "@/components/motion/Reveal";
 
 const primaryBio =
-  "I am Zain Saeed, a Software Engineer specializing in mobile application development (Flutter for cross-platform & Android Kotlin for native) alongside full-stack product engineering. Since September 2022, I have worked at Kodex Technologies shipping production apps across education, hospitality, fintech, healthcare, and e-commerce.";
+  "I am Zain Saeed, a Software Engineer specializing in mobile application development (Flutter for cross-platform & Android Kotlin for native) alongside full-stack product engineering. With 5+ years of production experience at Kodex Technologies and for international clients, I ship production apps across education, hospitality, fintech, healthcare, and e-commerce.";
 
 const secondaryBio =
   "Beyond mobile clients, I build complete micro-SaaS products, web admin backends, REST APIs, payment workflows, and AI-powered product features. Every release is backed by manual architecture review and automated CI testing. Available remotely worldwide.";
@@ -36,6 +36,10 @@ export function AboutSection({
             <p key={paragraph}>{paragraph}</p>
           ))}
           <dl className="about-facts">
+            <div>
+              <dt className="mono-label">Experience</dt>
+              <dd>5+ years of production experience</dd>
+            </div>
             <div>
               <dt className="mono-label">Availability</dt>
               <dd>{location || "Available Remotely (Worldwide)"}</dd>
