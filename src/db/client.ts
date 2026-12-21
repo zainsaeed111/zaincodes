@@ -31,6 +31,13 @@ const globalForDb = globalThis as unknown as {
 };
 
 function getWebRoot() {
+  // In built server chunks __dirname no longer points at src/db, so prefer
+  // the process working directory when it looks like the web root (Hostinger
+  // runs the app from its root, where content/posts lives).
+  const cwd = process.cwd();
+  if (fs.existsSync(path.join(cwd, "content", "posts"))) return cwd;
+  const nested = path.join(cwd, "web");
+  if (fs.existsSync(path.join(nested, "content", "posts"))) return nested;
   return path.resolve(__dirname, "..", "..");
 }
 
