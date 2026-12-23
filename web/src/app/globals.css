@@ -2283,3 +2283,41 @@ html[data-theme="light"] .page-loader-mark {
 .blog-publish-checklist li::before { content: "○ "; color: var(--muted); }
 .blog-publish-checklist li.ok::before { content: "✓ "; color: #4ade80; }
 .blog-publish-checklist li.missing { color: #fbbf24; }
+
+/* Conversion CTA blocks (service pages + hub) */
+.service-cta {
+  margin-top: 1.5rem;
+  padding: 1.35rem 1.4rem;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--panel-bg);
+  display: grid;
+  gap: 0.65rem;
+}
+.service-cta h2 { font-size: 1.5rem; margin: 0; }
+.service-cta-proof { margin: 0; font-weight: 600; }
+.service-cta-price { margin: 0; color: var(--muted); }
+.service-cta-actions { display: flex; flex-wrap: wrap; gap: 0.65rem; }
+.service-cta-actions .btn { min-height: 44px; }
+.service-cta-whatsapp { background: #25d366; border-color: #25d366; color: #0b2e1a; }
+.service-cta-whatsapp:hover { background: #1eb856; color: #0b2e1a; }
+.sticky-mobile-cta { display: none; }
+@media (max-width: 768px) {
+  .sticky-mobile-cta {
+    display: flex;
+    gap: 0.5rem;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 60;
+    padding: 0.6rem 0.75rem calc(0.6rem + env(safe-area-inset-bottom));
+    background: var(--bg);
+    border-top: 1px solid var(--border);
+    transition: transform 0.2s ease, opacity 0.2s ease;
+  }
+  .sticky-mobile-cta .btn { flex: 1 1 0; min-height: 48px; justify-content: center; }
+  .sticky-mobile-cta.is-hidden { transform: translateY(110%); opacity: 0; pointer-events: none; }
+  body:has(.sticky-mobile-cta) { padding-bottom: 76px; }
+  body:has(.sticky-mobile-cta) .wa-fab { bottom: 88px; }
+}

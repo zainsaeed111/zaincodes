@@ -7,14 +7,17 @@ import { ServiceIcon } from "@/components/brand/ServiceIcon";
 import { ProofOfferSection } from "@/components/ProofOfferSection";
 import { OFFER_FAQS } from "@/lib/offer-content";
 import { StructuredData } from "@/components/StructuredData";
+import { OG_COVER } from "@/lib/site";
+import { ServiceCta, StickyMobileCta } from "@/components/ServiceCta";
 
 export const revalidate = 3600;
 
 export const metadata: Metadata = {
   title: { absolute: "Hire a Remote Mobile and Full-Stack Developer | Zain Saeed" },
-  description:
-    "Hire Zain Saeed remotely: 5+ years Android (Kotlin), Flutter, React Native and Next.js. Production apps with 10K+ downloads, $99 audit and $149 booking page starter offers, available worldwide.",
+  description: "Hire Zain Saeed for Android, Flutter, React Native or web development. 5+ years, live products with 10K+ downloads. Start with a $99 audit or $149 booking page.",
   alternates: { canonical: "/services" },
+  openGraph: { type: "website", title: "Hire a Remote Mobile and Full-Stack Developer | Zain Saeed", description: "Hire Zain Saeed for Android, Flutter, React Native or web development. 5+ years, live products with 10K+ downloads. Start with a $99 audit or $149 booking page.", url: "/services", images: [OG_COVER] },
+  twitter: { card: "summary_large_image", title: "Hire a Remote Mobile and Full-Stack Developer | Zain Saeed", description: "Hire Zain Saeed for Android, Flutter, React Native or web development. 5+ years, live products with 10K+ downloads. Start with a $99 audit or $149 booking page.", images: [OG_COVER.url] },
 };
 
 export default async function ServicesPage() {
@@ -30,6 +33,7 @@ export default async function ServicesPage() {
             applications. 5+ years of production experience, available remotely worldwide — start with a $99 audit
             or a $149 booking page, or discuss a full project.
           </p>
+          <ServiceCta service="hub" location="hero" />
         </header>
         <ol className="service-catalog">
           {SERVICE_ORDER.map((slug, index) => {
@@ -59,15 +63,12 @@ export default async function ServicesPage() {
             );
           })}
         </ol>
+        <ServiceCta service="hub" location="mid" compact />
         <ProofOfferSection showFaq />
         <StructuredData data={{"@context":"https://schema.org","@type":"FAQPage",mainEntity:OFFER_FAQS.map(({q,a})=>({"@type":"Question",name:q,acceptedAnswer:{"@type":"Answer",text:a}}))}} />
-        <div className="case-cta-band">
-          <h2>Discuss your project</h2>
-          <Link href="/contact" className="btn">
-            Discuss Your Project
-          </Link>
-        </div>
+        <ServiceCta service="hub" location="bottom" />
       </div>
+      <StickyMobileCta service="hub" />
     </main>
   );
 }

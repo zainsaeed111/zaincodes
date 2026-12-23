@@ -25,6 +25,7 @@ export function ContactSection({
 }) {
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ type: "ok" | "err"; text: string } | null>(null);
+  const [fallback, setFallback] = useState<{ whatsapp: string; email: string } | null>(null);
   const Heading = standalone ? "h1" : "h2";
   const FormHeading = standalone ? "h2" : "h3";
   const resolvedEmail = email || "iamzainofficial4211@gmail.com";
@@ -35,52 +36,111 @@ export function ContactSection({
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (busy) return;
     setBusy(true);
     setMsg(null);
+    setFallback(null);
     const formElement = e.currentTarget;
     const form = new FormData(formElement);
+    const name = String(form.get("name") || "").trim();
+    const email = String(form.get("email") || "").trim();
     const projectType = String(form.get("platform") || "android");
     const budgetValue = String(form.get("budget") || "").trim();
+    const message = String(form.get("message") || "").trim();
+
+    // Stable lead_id per session so retries reuse it (one form_submit per lead).
+    let leadId = "";
+    try {
+      leadId = sessionStorage.getItem("zc_lead_id") || "";
+      if (!leadId) {
+        const d = new Date();
+        const ymd = `${d.getUTCFullYear()}${String(d.getUTCMonth() + 1).padStart(2, "0")}${String(d.getUTCDate()).padStart(2, "0")}`;
+        leadId = `ZC-${ymd}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
+        sessionStorage.setItem("zc_lead_id", leadId);
+      }
+    } catch {
+      leadId = "";
+    }
+    const params = new URLSearchParams(window.location.search);
+    const utm = (key: string) => {
+      const fromUrl = params.get(key) || "";
+      try {
+        if (fromUrl) sessionStorage.setItem(`zc_${key}`, fromUrl);
+        return fromUrl || sessionStorage.getItem(`zc_${key}`) || "";
+      } catch {
+        return fromUrl;
+      }
+    };
+
+    const fallbackText = encodeURIComponent(
+      `Hi Zain, I tried the contact form. I'm ${name} (${email}). Project: ${projectType}. ${message}`,
+    );
+    const showFallback = (text: string) => {
+      setMsg({ type: "err", text });
+      setFallback({
+        whatsapp: `https://wa.me/923049057852?text=${fallbackText}`,
+        email: `mailto:${resolvedEmail}?subject=${encodeURIComponent(`Project enquiry — ${projectType}`)}&body=${fallbackText}`,
+      });
+    };
 
     try {
       const res = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          name: form.get("name"),
-          email: form.get("email"),
+          name,
+          email,
           platform: projectType,
           existingStack: form.get("existingStack"),
           budget: budgetValue || undefined,
-          message: form.get("message"),
+          message,
           website: form.get("website"),
+          leadId: leadId || undefined,
+          sourcePage: window.location.pathname,
+          utmSource: utm("utm_source") || undefined,
+          utmMedium: utm("utm_medium") || undefined,
+          utmCampaign: utm("utm_campaign") || undefined,
+          utmContent: utm("utm_content") || undefined,
         }),
       });
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        setMsg({
-          type: "err",
-          text: `${data.error?.message || "Could not send your inquiry."} You can also email ${resolvedEmail} directly.`,
-        });
+        if (res.status === 429) {
+          setMsg({
+            type: "err",
+            text: "Too many messages from this connection. Please WhatsApp me instead: +92 304 9057852.",
+          });
+        } else if (res.status === 422) {
+          setMsg({ type: "err", text: "Please check the form — a valid email and a few details help me reply." });
+        } else {
+          showFallback(
+            "⚠️ Something went wrong on my side — your message is still here. Please send it on WhatsApp or email so it isn't lost:",
+          );
+        }
         return;
       }
+      trackEvent("form_submit", {
+        project_type: projectType,
+        source_page: window.location.pathname,
+        lead_id: data.lead_id || leadId,
+        db_saved: data.db_saved ? "yes" : "no",
+      });
       trackEvent("contact_inquiry_submitted", {
         project_type: projectType,
         has_budget: Boolean(budgetValue),
       });
       setMsg({
         type: "ok",
-        text:
-          data.delivery === "queued"
-            ? "Thanks — your inquiry has been sent. I will reply with a focused next step."
-            : `Thanks — your inquiry has been saved for review. For urgent timelines, you can also write to ${resolvedEmail}.`,
+        text: `✅ Message received — thank you, ${name}. I reply within 24 hours. Need me faster? WhatsApp: +92 304 9057852.${data.lead_id ? ` Ref: ${data.lead_id}` : ""}`,
       });
+      try {
+        sessionStorage.removeItem("zc_lead_id");
+      } catch {}
       formElement.reset();
     } catch {
-      setMsg({
-        type: "err",
-        text: `Network error while sending. Please email ${resolvedEmail} directly.`,
-      });
+      showFallback(
+        "⚠️ Something went wrong on my side — your message is still here. Please send it on WhatsApp or email so it isn't lost:",
+      );
     } finally {
       setBusy(false);
     }
@@ -103,8 +163,10 @@ export function ContactSection({
               className="contact-direct-link"
               href={`mailto:${resolvedEmail}`}
               onClick={() =>
-                trackEvent("contact_email_click", {
-                  location: standalone ? "contact_page" : "home_contact",
+                trackEvent("email_click", {
+                  service: "general",
+                  cta_location: "contact",
+                  page_path: window.location.pathname,
                 })
               }
             >
@@ -114,7 +176,19 @@ export function ContactSection({
               <strong>{resolvedEmail}</strong>
             </a>
             {waHref ? (
-              <a className="contact-direct-link" href={waHref} target="_blank" rel="noopener noreferrer">
+              <a
+                className="contact-direct-link"
+                href={waHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() =>
+                  trackEvent("whatsapp_click", {
+                    service: "general",
+                    cta_location: "contact",
+                    page_path: window.location.pathname,
+                  })
+                }
+              >
                 <span>
                   <Phone size={16} strokeWidth={1.8} aria-hidden /> WhatsApp
                 </span>
@@ -160,11 +234,11 @@ export function ContactSection({
           <div className="contact-form-row tw:grid tw:gap-4">
             <label>
               Name
-              <input name="name" required minLength={2} placeholder="Your name" autoComplete="name" />
+              <input name="name" required minLength={2} maxLength={80} placeholder="Your name" autoComplete="name" />
             </label>
             <label>
               Email
-              <input name="email" type="email" required placeholder="you@company.com" autoComplete="email" />
+              <input name="email" type="email" required maxLength={120} placeholder="you@company.com" autoComplete="email" />
             </label>
           </div>
           <div className="contact-form-row tw:grid tw:gap-4">
@@ -176,6 +250,8 @@ export function ContactSection({
                 <option value="react_native">React Native / Expo App</option>
                 <option value="web_saas">Web &amp; SaaS (React / Next.js)</option>
                 <option value="maintenance_media">App Maintenance &amp; Media</option>
+                <option value="audit_99">Audit ($99)</option>
+                <option value="booking_149">Booking page ($149)</option>
                 <option value="other">Other</option>
               </select>
             </label>
@@ -195,7 +271,7 @@ export function ContactSection({
             Existing technology stack
             <input
               name="existingStack"
-              maxLength={200}
+              maxLength={120}
               placeholder="e.g. Kotlin, Retrofit, REST APIs, Flutter, Next.js — or new product"
             />
           </label>
@@ -204,9 +280,10 @@ export function ContactSection({
             <textarea
               name="message"
               required
-              minLength={10}
+              minLength={20}
+              maxLength={3000}
               rows={5}
-              placeholder="Share your goals, key features, timeline and any constraints…"
+              placeholder="What are you building/fixing? Link to your app/site if live."
             />
           </label>
           <input name="website" tabIndex={-1} autoComplete="off" className="hp" aria-hidden />
@@ -226,7 +303,13 @@ export function ContactSection({
             analytics, and are not shared with third parties. Prefer direct email? Write to{" "}
             <a
               href={`mailto:${resolvedEmail}`}
-              onClick={() => trackEvent("contact_email_click", { location: "form_fallback" })}
+              onClick={() =>
+                trackEvent("email_click", {
+                  service: "general",
+                  cta_location: "contact",
+                  page_path: window.location.pathname,
+                })
+              }
             >
               {resolvedEmail}
             </a>
@@ -240,6 +323,38 @@ export function ContactSection({
                 <Check size={18} strokeWidth={1.8} aria-hidden />
               )}
               {msg.text}
+            </div>
+          ) : null}
+          {fallback ? (
+            <div className="service-cta-actions">
+              <a
+                className="btn service-cta-whatsapp"
+                href={fallback.whatsapp}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() =>
+                  trackEvent("whatsapp_click", {
+                    service: "general",
+                    cta_location: "contact",
+                    page_path: window.location.pathname,
+                  })
+                }
+              >
+                Send on WhatsApp
+              </a>
+              <a
+                className="btn btn-secondary"
+                href={fallback.email}
+                onClick={() =>
+                  trackEvent("email_click", {
+                    service: "general",
+                    cta_location: "contact",
+                    page_path: window.location.pathname,
+                  })
+                }
+              >
+                Send by email
+              </a>
             </div>
           ) : null}
         </form>
