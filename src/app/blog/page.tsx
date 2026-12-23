@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { listBlogCategories, listPublishedPosts } from "@/lib/blog/queries";
-import { SITE_URL } from "@/lib/site";
+import { OG_COVER, SITE_URL } from "@/lib/site";
 
 export const revalidate = 3600;
 
@@ -12,11 +12,12 @@ export async function generateMetadata(): Promise<Metadata> {
     return { title: "Blog", robots: { index: false, follow: false } };
   }
   return {
-    title: "Blog — AI, Software Engineering & Modern Development",
-    description:
-      "Articles on AI tools, web and full-stack development, mobile engineering, and practical developer tutorials from ZainCodes.",
-    alternates: { canonical: "/blog" },
-  };
+  title: { absolute: "Developer Blog: AI Tools, Mobile & Web Tutorials | ZainCodes" },
+  description: "Practical guides on AI tools, Android, Flutter and full-stack development — exact-error fixes, tutorials and honest tech analysis from a working developer.",
+  alternates: { canonical: "/blog" },
+  openGraph: { type: "website", title: "Developer Blog: AI Tools, Mobile & Web Tutorials | ZainCodes", description: "Practical guides on AI tools, Android, Flutter and full-stack development — exact-error fixes, tutorials and honest tech analysis from a working developer.", url: "/blog", images: [OG_COVER] },
+  twitter: { card: "summary_large_image", title: "Developer Blog: AI Tools, Mobile & Web Tutorials | ZainCodes", description: "Practical guides on AI tools, Android, Flutter and full-stack development — exact-error fixes, tutorials and honest tech analysis from a working developer.", images: [OG_COVER.url] },
+};
 }
 
 export default async function BlogIndexPage({

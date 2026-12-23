@@ -10,7 +10,7 @@ import { SkillsShowcase } from "@/components/SkillsShowcase";
 import { WorkShowcase } from "@/components/WorkShowcase";
 import { getHomeContent, listPublishedProjects, listPublishedServices } from "@/lib/content";
 import { StructuredData } from "@/components/StructuredData";
-import { SITE_URL } from "@/lib/site";
+import { OG_COVER, SITE_URL } from "@/lib/site";
 import { selectFeaturedWork } from "@/lib/project-editorial";
 import { listPublishedPosts } from "@/lib/blog/queries";
 import Link from "next/link";
@@ -18,10 +18,11 @@ import Link from "next/link";
 export const revalidate = 3600;
 
 export const metadata: Metadata = {
-  title: { absolute: "Zain Saeed | Software Engineer (Mobile & Full-Stack)" },
-  description:
-    "Software Engineer with 5+ years of production experience in mobile apps (Flutter, Android Kotlin), web backends and micro-SaaS. Fixed-price audit and booking page offers. Available remotely worldwide.",
+  title: { absolute: "Hire a Remote Android & Flutter Developer | Zain Saeed" },
+  description: "Remote developer with 5+ years building production Android, Flutter and web apps used by real users. Start small: $99 app/website audit, reply within 24 hours.",
   alternates: { canonical: "/" },
+  openGraph: { type: "website", title: "Hire a Remote Android & Flutter Developer | Zain Saeed", description: "Remote developer with 5+ years building production Android, Flutter and web apps used by real users. Start small: $99 app/website audit, reply within 24 hours.", url: "/", images: [OG_COVER] },
+  twitter: { card: "summary_large_image", title: "Hire a Remote Android & Flutter Developer | Zain Saeed", description: "Remote developer with 5+ years building production Android, Flutter and web apps used by real users. Start small: $99 app/website audit, reply within 24 hours.", images: [OG_COVER.url] },
 };
 
 export default async function HomePage() {

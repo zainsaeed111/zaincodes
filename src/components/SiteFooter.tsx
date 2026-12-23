@@ -62,14 +62,21 @@ export function SiteFooter({ blurb, email, whatsapp, social = [], hasResume, has
             {email ? (
               <a
                 href={`mailto:${email}`}
-                onClick={() => trackEvent("contact_email_click", { location: "footer" })}
+                onClick={() => trackEvent("email_click", { service: "general", cta_location: "footer", page_path: pathname || "" })}
               >
                 <Mail size={16} strokeWidth={1.8} aria-hidden />
                 Email
               </a>
             ) : null}
             {digits ? (
-              <a href={`https://wa.me/${digits}`} target="_blank" rel="noopener noreferrer">
+              <a
+                href={`https://wa.me/${digits}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() =>
+                  trackEvent("whatsapp_click", { service: "general", cta_location: "footer", page_path: pathname || "" })
+                }
+              >
                 <Phone size={16} strokeWidth={1.8} aria-hidden />
                 WhatsApp <ArrowUpRight size={16} strokeWidth={1.8} aria-hidden />
               </a>
