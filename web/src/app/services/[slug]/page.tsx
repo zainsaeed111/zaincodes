@@ -5,6 +5,8 @@ import { notFound } from "next/navigation";
 import { ServiceIcon } from "@/components/brand/ServiceIcon";
 import { ProjectCover } from "@/components/ProjectCover";
 import { StructuredData } from "@/components/StructuredData";
+import { ServiceCta, StickyMobileCta } from "@/components/ServiceCta";
+import { SERVICE_KEY_BY_SLUG } from "@/lib/service-cta-data";
 import { listPublishedProjects } from "@/lib/content";
 import { getService } from "@/lib/services-content";
 import { breadcrumb, OG_COVER, SITE_URL } from "@/lib/site";
@@ -78,9 +80,7 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
             <p className="eyebrow">Services</p>
             <h1>{service.title}</h1>
             <p>{service.summary}</p>
-            <Link className="btn" href="/contact">
-              Discuss Your Project <ArrowUpRight size={18} strokeWidth={1.8} aria-hidden />
-            </Link>
+            <ServiceCta service={SERVICE_KEY_BY_SLUG[slug] ?? "hub"} location="hero" />
           </div>
         </div>
       </div>
@@ -111,6 +111,8 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
             ))}
           </ol>
         </div>
+
+        <ServiceCta service={SERVICE_KEY_BY_SLUG[slug] ?? "hub"} location="mid" compact />
 
         <section className="service-faq">
           <p className="eyebrow">Questions</p>
@@ -163,13 +165,9 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
           </section>
         ) : null}
 
-        <div className="case-cta-band">
-          <h2>Need help with an upcoming milestone?</h2>
-          <Link className="btn" href="/contact">
-            Discuss Your Project
-          </Link>
-        </div>
+        <ServiceCta service={SERVICE_KEY_BY_SLUG[slug] ?? "hub"} location="bottom" />
       </div>
+      <StickyMobileCta service={SERVICE_KEY_BY_SLUG[slug] ?? "hub"} />
     </main>
   );
 }

@@ -15,7 +15,14 @@ const DEDUPE_MS = 800;
  * Never pass personal names, emails, message text, or form values here.
  */
 export function trackEvent(
-  eventName: "contact_inquiry_submitted" | "contact_email_click" | "project_link_click",
+  eventName:
+    | "contact_inquiry_submitted"
+    | "contact_email_click"
+    | "project_link_click"
+    | "form_submit"
+    | "whatsapp_click"
+    | "email_click"
+    | "cta_click",
   params: Record<string, string | boolean>,
 ) {
   if (typeof window === "undefined") return;

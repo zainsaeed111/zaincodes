@@ -1,14 +1,16 @@
 import type { Metadata } from "next";
 import { ContactSection } from "@/components/ContactSection";
 import { getHomeContent } from "@/lib/content";
+import { OG_COVER } from "@/lib/site";
 
 export const revalidate = 3600;
 
 export const metadata: Metadata = {
-  title: "Contact Zain Saeed | Discuss Your Android or Mobile Project",
-  description:
-    "Need a Kotlin developer, Flutter engineer or support for an existing mobile and web product? Share your requirements, stack and timeline.",
+  title: { absolute: "Contact Zain Saeed — Start a Project | ZainCodes" },
+  description: "Tell Zain about your app or website project. WhatsApp, email or the contact form — replies within 24 hours. Start small with a $99 audit or $149 booking page.",
   alternates: { canonical: "/contact" },
+  openGraph: { type: "website", title: "Contact Zain Saeed — Start a Project | ZainCodes", description: "Tell Zain about your app or website project. WhatsApp, email or the contact form — replies within 24 hours. Start small with a $99 audit or $149 booking page.", url: "/contact", images: [OG_COVER] },
+  twitter: { card: "summary_large_image", title: "Contact Zain Saeed — Start a Project | ZainCodes", description: "Tell Zain about your app or website project. WhatsApp, email or the contact form — replies within 24 hours. Start small with a $99 audit or $149 booking page.", images: [OG_COVER.url] },
 };
 
 export default async function ContactPage() {

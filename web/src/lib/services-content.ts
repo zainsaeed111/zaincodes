@@ -26,9 +26,9 @@ export const SERVICE_PAGES: ServicePage[] = [
   {
     slug: "android-app-development",
     title: "Native Android Development",
-    metaTitle: "Hire a Remote Android Developer (Kotlin) | Zain Saeed",
+    metaTitle: "Hire a Remote Android Developer (Kotlin/Java) | Zain Saeed",
     metaDescription:
-      "Hire Zain Saeed, a remote Android developer (Kotlin/Java, MVVM, Hilt, Media3) with production apps at 10K+ downloads. Available for contracts worldwide.",
+      "Remote Android developer, 5+ years in Kotlin/Java. Contributed to Campus Insight (10K+ downloads, client product). Fixes, features or a $99 app audit to start.",
     keywords: ["hire android developer", "remote kotlin developer", "freelance android developer"],
     relatedPosts: [{"title": "Fix Google Play 16 KB page size warning in Flutter", "href": "/blog/flutter-16-kb-page-size-google-play-fix-2027"}],
     summary:
@@ -71,7 +71,7 @@ export const SERVICE_PAGES: ServicePage[] = [
     title: "Flutter App Development",
     metaTitle: "Hire a Remote Flutter Developer | Zain Saeed",
     metaDescription:
-      "Hire a remote Flutter developer for iOS and Android apps: Riverpod/GetX, Stripe payments, marketplace and booking workflows. Available worldwide.",
+      "Remote Flutter developer, 5+ years shipping production apps. Build, rescue or upgrade your cross-platform app — start with a $99 app audit, low commitment.",
     keywords: ["hire flutter developer", "remote flutter developer", "flutter app development services"],
     relatedPosts: [{"title": "Fix Google Play 16 KB page size warning in Flutter", "href": "/blog/flutter-16-kb-page-size-google-play-fix-2027"}, {"title": "Cursor is now Grok Build: switch to Claude Code?", "href": "/blog/cursor-is-now-grok-build-claude-code-2027"}],
     summary:
@@ -108,9 +108,9 @@ export const SERVICE_PAGES: ServicePage[] = [
   {
     slug: "react-native-development",
     title: "React Native Development",
-    metaTitle: "Hire a React Native (Expo) Developer | Zain Saeed",
+    metaTitle: "Hire a Remote React Native Developer | Zain Saeed",
     metaDescription:
-      "Remote React Native and Expo developer for staff, booking and operations apps in TypeScript. Production hospitality app on Play Store and App Store.",
+      "Remote React Native developer, 5+ years in mobile and full-stack. Fix crashes or finish half-built apps. Start with a $99 audit and a clear fix plan.",
     keywords: ["hire react native developer", "expo developer", "react native app development"],
     relatedPosts: [],
     summary:
@@ -146,9 +146,9 @@ export const SERVICE_PAGES: ServicePage[] = [
   {
     slug: "web-app-development",
     title: "Web and SaaS Development",
-    metaTitle: "Hire a Next.js / SaaS Developer | Zain Saeed",
+    metaTitle: "Hire a Remote Full-Stack Developer (Next.js) | Zain Saeed",
     metaDescription:
-      "Remote React and Next.js developer for SaaS dashboards, booking portals and multi-role web apps, with NestJS and Cloudflare backends.",
+      "Remote full-stack developer (React, Next.js, Node.js), 5+ years. Booking pages from $149, web apps and dashboards. Live products, reply within 24 hours.",
     keywords: ["hire next.js developer", "saas development services", "remote react developer"],
     relatedPosts: [{"title": "Deploy Next.js 16 on Hostinger: fix Turbopack", "href": "/blog/deploy-nextjs-16-on-hostinger-fix-turbopack"}],
     summary:
@@ -186,7 +186,7 @@ export const SERVICE_PAGES: ServicePage[] = [
     title: "App Maintenance and Media",
     metaTitle: "Android App Maintenance and Rescue | Zain Saeed",
     metaDescription:
-      "Android app maintenance, crash and ANR fixes, Media3 ExoPlayer, offline downloads and Play Store release rescue by a remote Kotlin developer.",
+      "App crashing, rejected by Play, or abandoned by its developer? Remote app maintenance and rescue, 5+ years. Start with a $99 audit: diagnosis plus a fix plan.",
     keywords: ["android app maintenance", "app rescue developer", "exoplayer developer"],
     relatedPosts: [{"title": "Fix Google Play 16 KB page size warning", "href": "/blog/flutter-16-kb-page-size-google-play-fix-2027"}],
     summary:
