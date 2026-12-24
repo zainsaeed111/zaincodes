@@ -102,6 +102,10 @@ Every topic needs this research first (Zain, 2026-12-24):
 
 ### Step 3 — AI Detection Reduction Agent (humanizer)
 
+- **Mandatory: use the `humanizer` skill** (`~/workspace/custom-skills/humanizer/SKILL.md`,
+  source https://github.com/blader/humanizer, v5.0.2) on every blog.
+  Read it and rewrite by its rules; this step is never a name-only tick.
+  Zain ordered this on 2026-12-24 after a draft scored 100% AI on GPTZero.
 - Reduce AI-detection signals without compromising quality or facts:
   vary sentence length and rhythm, cut filler and banned phrases, replace
   generic claims with concrete detail, keep Zain's voice and opinions.
@@ -206,7 +210,7 @@ Every topic needs this research first (Zain, 2026-12-24):
       category-related; no topic final without this data
 - [ ] Step 2: Zain's real experience added (20–30%), no random text,
       structure varied, blogging + SEO applied, no service pitch
-- [ ] Step 3: humanized — AI signals reduced, quality/facts intact,
+- [ ] Step 3: humanized with the `humanizer` skill — AI signals reduced, quality/facts intact,
       reads like Zain wrote it
 - [ ] Step 4: quality re-read done — optimized without removing value,
       previous steps/experience considered, all fields/links/cover set
