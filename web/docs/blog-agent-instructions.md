@@ -37,6 +37,162 @@ content. Zero extra budget: free tools/images only.
    AdSense "low value content" review.
 7. **Free resources only.** No paid tools/stock/APIs unless Zain approves.
 
+## Mandatory 7-step blog pipeline (Zain, 2026-12-24 — every blog, no step skipped)
+
+Every blog runs through all seven steps in order (Steps 1–6 before publishing, Step 7 after publishing), each owned by a named
+agent role. The manager (Muse) assigns the roles, reviews each step's
+output before the next step starts, and ticks the checklist at the end of
+this section for every post. If any step was missed or done weakly, add it
+before the final draft goes to Zain — never publish around a missing step.
+At every step ask: "Will this help Google AdSense approve this site and
+help the blog earn?" The end result is earning through AdSense/affiliate,
+not just publishing a post. No step may promise approval or income; Google
+decides, the pipeline's job is to remove every rejectable reason.
+
+### Step 1 — Topic Research Agent
+
+- Research before any writing. Pick a high-traffic topic that is BOTH
+  trending now AND evergreen (searches continue after the news day).
+- Topic must relate to our categories only (below). No random trending
+  topic outside the site's subject, however big it looks.
+- Prove demand: target query, what ranks today, what is missing, and why
+  this post lifts the whole site (internal links, category depth).
+- Prefer exact-error/deadline and long-tail topics Zain can add real
+  experience to. Not course/tutorial style unless Zain asks.
+- Output: topic brief — query, category, trending proof, evergreen proof,
+  primary sources, internal-link targets, Zain-experience angle.
+
+### Step 2 — Writing Agent
+
+- Add Zain's real experience (20–30% of the post): what he actually
+  built, tried, broke, or measured. Use his notes/voice notes when given;
+  never invent experience, projects, skills, or numbers.
+- No random text. Think about every word and every paragraph: each
+  paragraph earns its place, answers the search intent, or adds proof.
+- Apply blogging + SEO skill together: search intent, headings, internal
+  links, meta, sources — written the human way, like an experienced
+  blogger/content writer who is also a working developer.
+- Vary the structure per post. Do NOT copy-paste the same style/template
+  (same TL;DR/table/FAQ shape) into every article; the shape follows the
+  topic. Repeated identical structure reads as AI-drafted.
+- No service pitch inside the article (Golden rule 1).
+
+### Step 3 — AI Detection Reduction Agent (humanizer)
+
+- Reduce AI-detection signals without compromising quality or facts:
+  vary sentence length and rhythm, cut filler and banned phrases, replace
+  generic claims with concrete detail, keep Zain's voice and opinions.
+- Humanizing never changes verified dates/prices/versions and never adds
+  invented experience. If a sentence only sounds human by becoming vague,
+  rewrite it with a real detail instead.
+- Read the draft aloud mentally; anything no developer would say gets cut
+  or rewritten.
+
+### Step 4 — Quality Management Agent
+
+- Re-read the full blog after Steps 1–3 and optimize it, considering all
+  previous steps together (topic fit, experience, human tone, SEO).
+- Improve, do not strip: removing sections to "fix" quality is banned if
+  it drops value. Use previous experience and skills from earlier posts —
+  what worked, what ranked, what readers clicked.
+- Check: facts/sources, structure order, internal links live, cover +
+  alt text, excerpt/SEO fields, no placeholders, no empty bullets,
+  article UI clean, page stays light.
+
+### Step 5 — SEO Optimization Agent
+
+- Keyword: one primary query + supporting long-tail queries from Step 1
+  research; keyword in title, slug, first 100 words, one H2, SEO
+  description — naturally, never stuffed.
+- Title/meta: SEO title ≤60 chars, description 140–160 chars, excerpt
+  ≤160 chars, Open Graph/Twitter fields filled, canonical non-www.
+- Headings: one H1 (title), H2 every ~200–300 words, descriptive H3s;
+  heading order clean, no skipped levels for styling.
+- Internal links: 2–3 related published posts + category link, descriptive
+  anchors, all URLs verified live; add a link FROM an older related post
+  TO the new post when it genuinely helps readers.
+- Schema: Article/BlogPosting structured data correct (author, dates,
+  image); FAQ schema only when real FAQs exist in the article.
+- Images: topic-specific cover, alt text with keyword naturally, light
+  file weight; in-article images only where they add proof.
+- Open-source SEO tooling (researched 2026-12-24, verified on GitHub):
+  - **OpenSEO** — https://github.com/every-app/open-seo (MIT) — best
+    all-in-one open-source SEO platform: keyword research, rank tracking,
+    backlinks, site audits, MCP server for AI agents. Caveat: full data
+    needs a paid DataForSEO key, so use only free parts unless Zain
+    approves spend (Golden rule: free resources only).
+  - **Lighthouse** — https://github.com/GoogleChrome/lighthouse
+    (Apache-2.0) — Google's free page audit: performance, accessibility,
+    SEO basics. Run on the draft/live URL before calling a post done.
+  - **SEOnaut** — https://github.com/StJudeWasHere/seonaut (MIT) — free
+    self-hosted site crawler/audit: broken links, missing/duplicate meta,
+    heading issues. Use for site-wide technical checks.
+  - **SerpBear** — https://github.com/towfiqi/serpbear — open-source rank
+    tracker for Step 7; needs a SERP API/proxies, so Search Console is
+    the free default until Zain approves otherwise.
+
+### Step 6 — Google AdSense Gate Agent (+ Issue Resolver)
+
+- Read the current Google AdSense program policies and eligibility
+  conditions before finalizing (policies change; recheck at application
+  time, do not rely on memory).
+- Must conditions in every blog/site state before it counts toward
+  approval: original high-quality content with Zain's own contribution
+  (not copied, scraped, spun, or auto-generated filler); no low-value or
+  thin pages; no copyrighted text/images without rights; no prohibited
+  or restricted content; no invalid traffic, no encouraging ad clicks,
+  no clicking own ads; privacy policy disclosing Google/third-party
+  cookies and ads opt-out; About/Contact pages real and reachable; no
+  empty category/tag pages or broken links; ads only in placements Zain
+  approved (blog pages, not homepage/services conversion surfaces).
+- The post must not look AI-based or rejectable: if Step 5 finds an
+  issue, the Issue Resolver fixes that issue using the previous steps'
+  skills and experience — improve the blog in the proper way, do not
+  rewrite it from scratch and do not delete its value.
+- Site-level gate before applying: audit every indexable page, confirm
+  ownership/HTML access and 18+ applicant, quality posts built up
+  (~15-post plan; stricter quality gate always applies), then Zain
+  decides on applying. Approval is Google's decision — never guaranteed.
+
+
+### Step 7 — Ranking Agent (after publishing, mandatory)
+
+- Indexing: post in sitemap, canonical correct, no noindex; GSC Request
+  Indexing for important posts (quota-aware), exact URL given to Zain if
+  his login is needed.
+- Distribution/backlinks: share where Zain approves (dev.to/Hashnode/X
+  drafts prepared for him; never auto-post to his accounts, LinkedIn on
+  hold until he lifts it). Earn links with genuinely useful content and
+  internal linking — never paid/spam backlinks.
+- Search Console monitoring: track queries, impressions, clicks, average
+  position per post weekly; date every number, never present stale data
+  as fresh. Watch wrong-audience query share (e.g. Campus Insight student
+  queries) — it must fall as blog queries grow.
+- Rank tracking + improve: posts with impressions but low clicks get
+  title/meta improvement; posts stuck at position 8–20 get content
+  strengthening (more first-hand detail, better internal links) via
+  Steps 2–5 again — improve, do not rewrite from scratch.
+- Report to Zain: what ranked, what moved, what will be improved next —
+  real numbers only, zero stated as zero.
+
+### Per-blog checklist (tick every box, every post)
+
+- [ ] Step 1: topic brief done — high-traffic, trending + evergreen,
+      category-related, demand and sources proven
+- [ ] Step 2: Zain's real experience added (20–30%), no random text,
+      structure varied, blogging + SEO applied, no service pitch
+- [ ] Step 3: humanized — AI signals reduced, quality/facts intact,
+      reads like Zain wrote it
+- [ ] Step 4: quality re-read done — optimized without removing value,
+      previous steps/experience considered, all fields/links/cover set
+- [ ] Step 5: SEO done — keyword, title/meta, headings, internal links,
+      schema, cover/alt; Lighthouse checked
+- [ ] Step 6: AdSense gate passed — original, not rejectable, policies
+      rechecked, issues resolved by improving (not rewriting)
+- [ ] Zain approved the final draft before publishing
+- [ ] Step 7: ranking loop running — indexing requested, distribution
+      prepared, GSC queries/position tracked weekly, improvements queued
+
 ## Topic selection (in priority order)
 
 Pick the highest-priority topic that passes all filters:
@@ -54,7 +210,7 @@ Pick the highest-priority topic that passes all filters:
 5. **Buyer-info topics** (max 2/month) — guides for people evaluating
    software/hiring, still pure content, no pitch.
 
-Filters: one clear search intent; a developer would type this into Google;
+Filters: trending AND evergreen together (Step 1 proof required); one clear search intent; a developer would type this into Google;
 competition is forums/thin blogs, not official docs + big media; Zain can
 add first-hand detail; fits exactly one category below. Cadence: one post
 every other day (~15/month). Fill thin/empty categories first.
