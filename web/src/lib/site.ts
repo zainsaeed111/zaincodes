@@ -1,4 +1,4 @@
-export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://www.zaincodes.tech").replace(/\/+$/, "");
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://zaincodes.tech").replace(/\/+$/, "");
 export const SITE_NAME = "ZainCodes";
 export const OG_COVER = {
   url: "/brand/social-cover.png",
