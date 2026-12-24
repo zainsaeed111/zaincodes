@@ -4,6 +4,7 @@ import robots from "@/app/robots";
 import { POST as contactPost } from "@/app/api/contact/route";
 import { SERVICE_ORDER, SERVICE_PAGES } from "@/lib/services-content";
 import { orderGallery, projectEditorial, selectFeaturedWork } from "@/lib/project-editorial";
+import { SITE_URL } from "@/lib/site";
 
 describe("SEO & specification compliance", () => {
   it("configures robots.txt for both * and OAI-SearchBot with private disallows", () => {
@@ -14,7 +15,7 @@ describe("SEO & specification compliance", () => {
     for (const rule of rules) {
       expect(rule.disallow).toEqual(["/admin", "/api/admin", "/blog/preview", "/api/auth"]);
     }
-    expect(config.sitemap).toMatch(/^https:\/\/zaincodes\.tech\/sitemap\.xml$/);
+    expect(config.sitemap).toBe(`${SITE_URL}/sitemap.xml`);
   });
 
   it("exposes exactly the five substantive service pages", () => {
