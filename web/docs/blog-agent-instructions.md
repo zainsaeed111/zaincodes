@@ -37,9 +37,9 @@ content. Zero extra budget: free tools/images only.
    AdSense "low value content" review.
 7. **Free resources only.** No paid tools/stock/APIs unless Zain approves.
 
-## Mandatory 5-step blog pipeline (Zain, 2026-12-24 — every blog, no step skipped)
+## Mandatory 7-step blog pipeline (Zain, 2026-12-24 — every blog, no step skipped)
 
-Every blog runs through all five steps in order, each owned by a named
+Every blog runs through all seven steps in order (Steps 1–6 before publishing, Step 7 after publishing), each owned by a named
 agent role. The manager (Muse) assigns the roles, reviews each step's
 output before the next step starts, and ticks the checklist at the end of
 this section for every post. If any step was missed or done weakly, add it
@@ -99,7 +99,39 @@ decides, the pipeline's job is to remove every rejectable reason.
   alt text, excerpt/SEO fields, no placeholders, no empty bullets,
   article UI clean, page stays light.
 
-### Step 5 — Google AdSense Gate Agent (+ Issue Resolver)
+### Step 5 — SEO Optimization Agent
+
+- Keyword: one primary query + supporting long-tail queries from Step 1
+  research; keyword in title, slug, first 100 words, one H2, SEO
+  description — naturally, never stuffed.
+- Title/meta: SEO title ≤60 chars, description 140–160 chars, excerpt
+  ≤160 chars, Open Graph/Twitter fields filled, canonical non-www.
+- Headings: one H1 (title), H2 every ~200–300 words, descriptive H3s;
+  heading order clean, no skipped levels for styling.
+- Internal links: 2–3 related published posts + category link, descriptive
+  anchors, all URLs verified live; add a link FROM an older related post
+  TO the new post when it genuinely helps readers.
+- Schema: Article/BlogPosting structured data correct (author, dates,
+  image); FAQ schema only when real FAQs exist in the article.
+- Images: topic-specific cover, alt text with keyword naturally, light
+  file weight; in-article images only where they add proof.
+- Open-source SEO tooling (researched 2026-12-24, verified on GitHub):
+  - **OpenSEO** — https://github.com/every-app/open-seo (MIT) — best
+    all-in-one open-source SEO platform: keyword research, rank tracking,
+    backlinks, site audits, MCP server for AI agents. Caveat: full data
+    needs a paid DataForSEO key, so use only free parts unless Zain
+    approves spend (Golden rule: free resources only).
+  - **Lighthouse** — https://github.com/GoogleChrome/lighthouse
+    (Apache-2.0) — Google's free page audit: performance, accessibility,
+    SEO basics. Run on the draft/live URL before calling a post done.
+  - **SEOnaut** — https://github.com/StJudeWasHere/seonaut (MIT) — free
+    self-hosted site crawler/audit: broken links, missing/duplicate meta,
+    heading issues. Use for site-wide technical checks.
+  - **SerpBear** — https://github.com/towfiqi/serpbear — open-source rank
+    tracker for Step 7; needs a SERP API/proxies, so Search Console is
+    the free default until Zain approves otherwise.
+
+### Step 6 — Google AdSense Gate Agent (+ Issue Resolver)
 
 - Read the current Google AdSense program policies and eligibility
   conditions before finalizing (policies change; recheck at application
@@ -122,6 +154,27 @@ decides, the pipeline's job is to remove every rejectable reason.
   (~15-post plan; stricter quality gate always applies), then Zain
   decides on applying. Approval is Google's decision — never guaranteed.
 
+
+### Step 7 — Ranking Agent (after publishing, mandatory)
+
+- Indexing: post in sitemap, canonical correct, no noindex; GSC Request
+  Indexing for important posts (quota-aware), exact URL given to Zain if
+  his login is needed.
+- Distribution/backlinks: share where Zain approves (dev.to/Hashnode/X
+  drafts prepared for him; never auto-post to his accounts, LinkedIn on
+  hold until he lifts it). Earn links with genuinely useful content and
+  internal linking — never paid/spam backlinks.
+- Search Console monitoring: track queries, impressions, clicks, average
+  position per post weekly; date every number, never present stale data
+  as fresh. Watch wrong-audience query share (e.g. Campus Insight student
+  queries) — it must fall as blog queries grow.
+- Rank tracking + improve: posts with impressions but low clicks get
+  title/meta improvement; posts stuck at position 8–20 get content
+  strengthening (more first-hand detail, better internal links) via
+  Steps 2–5 again — improve, do not rewrite from scratch.
+- Report to Zain: what ranked, what moved, what will be improved next —
+  real numbers only, zero stated as zero.
+
 ### Per-blog checklist (tick every box, every post)
 
 - [ ] Step 1: topic brief done — high-traffic, trending + evergreen,
@@ -132,9 +185,13 @@ decides, the pipeline's job is to remove every rejectable reason.
       reads like Zain wrote it
 - [ ] Step 4: quality re-read done — optimized without removing value,
       previous steps/experience considered, all fields/links/cover set
-- [ ] Step 5: AdSense gate passed — original, not rejectable, policies
+- [ ] Step 5: SEO done — keyword, title/meta, headings, internal links,
+      schema, cover/alt; Lighthouse checked
+- [ ] Step 6: AdSense gate passed — original, not rejectable, policies
       rechecked, issues resolved by improving (not rewriting)
 - [ ] Zain approved the final draft before publishing
+- [ ] Step 7: ranking loop running — indexing requested, distribution
+      prepared, GSC queries/position tracked weekly, improvements queued
 
 ## Topic selection (in priority order)
 
