@@ -14,7 +14,7 @@ describe("SEO & specification compliance", () => {
     for (const rule of rules) {
       expect(rule.disallow).toEqual(["/admin", "/api/admin", "/blog/preview", "/api/auth"]);
     }
-    expect(config.sitemap).toMatch(/^https:\/\/www\.zaincodes\.tech\/sitemap\.xml$/);
+    expect(config.sitemap).toMatch(/^https:\/\/zaincodes\.tech\/sitemap\.xml$/);
   });
 
   it("exposes exactly the five substantive service pages", () => {

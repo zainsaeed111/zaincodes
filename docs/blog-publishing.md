@@ -43,7 +43,7 @@ until they have a published article.
   `main` merge does **not** deploy — production still comes from `hostinger`
   only, so don't edit the two branches separately.
 - **CI** runs `npm ci` → lint → typecheck → unit tests → production build,
-  with dummy CI-only env (`NEXT_PUBLIC_SITE_URL=https://www.zaincodes.tech`)
+  with dummy CI-only env (`NEXT_PUBLIC_SITE_URL=https://zaincodes.tech`)
   and a throwaway local database. It never deploys by itself.
   See [blog-agent-instructions.md](blog-agent-instructions.md).
 
