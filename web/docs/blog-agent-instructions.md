@@ -185,7 +185,7 @@ it, use the rules above to choose.
   `web/` to `hostinger` branch → Hostinger auto-deploys. Admin content
   (blog/profile/projects/services) is DB-backed, live instantly.
 - CI must pass before merge: lint, typecheck, tests, build.
-  `NEXT_PUBLIC_SITE_URL=https://www.zaincodes.tech` in CI.
+  `NEXT_PUBLIC_SITE_URL=https://zaincodes.tech` in CI.
 - This Next.js version has breaking changes — read `web/AGENTS.md` and
   the guides in `web/node_modules/next/dist/docs/` before Next.js code.
 - GA4 `G-G44TLGPJ2D` and Search Console are set up. AdSense: apply at
