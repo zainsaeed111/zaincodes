@@ -49,18 +49,41 @@ help the blog earn?" The end result is earning through AdSense/affiliate,
 not just publishing a post. No step may promise approval or income; Google
 decides, the pipeline's job is to remove every rejectable reason.
 
-### Step 1 — Topic Research Agent
+### Step 1 — Topic Research Agent (proper keyword research, mandatory)
 
-- Research before any writing. Pick a high-traffic topic that is BOTH
-  trending now AND evergreen (searches continue after the news day).
+No topic is final without data. Choosing a topic by guess is banned.
+Every topic needs this research first (Zain, 2026-12-24):
+
+- **Google Trends check.** Look at the trend graph: rising, stable or
+  falling. Note related queries and rising searches. A one-day spike
+  alone is not enough.
+- **Keyword research with free tools.** Ubersuggest, Google Keyword
+  Planner, Google search suggestions (autocomplete), People Also Ask,
+  and related searches. Record search volume, difficulty and search
+  intent for every candidate keyword. Tool numbers are not exact
+  truth, but they are mandatory for relative comparison.
+- **Competitor analysis.** Read the posts ranking for the target query:
+  length, structure, what is missing, where Zain's real experience can
+  beat them. If the top results are strong authority sites and our
+  angle is not clearly different, drop the topic.
+- **Evergreen + trending mixture analysis.** Score every topic on both
+  halves: trending proof (why demand exists now — deadline, news,
+  rollout) and evergreen proof (why searches continue after the news
+  day — checklist, guide, error-fix value). Write both proofs with
+  data in the brief. Trending-only with weak evergreen value is
+  rejected, or rescored after adding an evergreen angle.
 - Topic must relate to our categories only (below). No random trending
   topic outside the site's subject, however big it looks.
-- Prove demand: target query, what ranks today, what is missing, and why
-  this post lifts the whole site (internal links, category depth).
+- Prove site lift: why this post lifts the whole site (internal links,
+  category depth), and that it does not target a wrong-audience query
+  (e.g. client-product navigational searches).
 - Prefer exact-error/deadline and long-tail topics Zain can add real
   experience to. Not course/tutorial style unless Zain asks.
-- Output: topic brief — query, category, trending proof, evergreen proof,
-  primary sources, internal-link targets, Zain-experience angle.
+- Output: topic brief — target query, supporting long-tail queries,
+  volume/difficulty/intent data, Trends proof, evergreen proof,
+  competitor gap, topic score, category, primary sources,
+  internal-link targets, Zain-experience angle. Step 2 does not start
+  without this brief.
 
 ### Step 2 — Writing Agent
 
@@ -177,8 +200,10 @@ decides, the pipeline's job is to remove every rejectable reason.
 
 ### Per-blog checklist (tick every box, every post)
 
-- [ ] Step 1: topic brief done — high-traffic, trending + evergreen,
-      category-related, demand and sources proven
+- [ ] Step 1: topic brief done with data — Google Trends checked,
+      keyword volume/difficulty/intent recorded (free tools),
+      competitor gap named, evergreen + trending mixture scored,
+      category-related; no topic final without this data
 - [ ] Step 2: Zain's real experience added (20–30%), no random text,
       structure varied, blogging + SEO applied, no service pitch
 - [ ] Step 3: humanized — AI signals reduced, quality/facts intact,
