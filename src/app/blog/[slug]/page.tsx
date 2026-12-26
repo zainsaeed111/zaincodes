@@ -119,11 +119,17 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
         <header className="blog-article-head">
           <p className="blog-meta">
             {post.categoryName || "Article"} · {post.readingMinutes || 1} min read
-            {post.publishedAt ? ` · ${new Date(post.publishedAt).toLocaleDateString()}` : ""}
-            {showUpdated ? ` · Updated ${new Date(post.updatedAt).toLocaleDateString()}` : ""}
           </p>
           <h1>{post.title}</h1>
-          <p className="blog-author">By {post.authorName || "Zain Saeed"}</p>
+          <p className="blog-author">
+            By <Link href="/about">{post.authorName || "Zain Saeed"}</Link>
+            {post.publishedAt
+              ? ` · Published ${new Date(post.publishedAt).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })}`
+              : ""}
+            {showUpdated
+              ? ` · Updated ${new Date(post.updatedAt).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })}`
+              : ""}
+          </p>
           {post.excerpt ? <p className="blog-deck">{post.excerpt}</p> : null}
         </header>
 
