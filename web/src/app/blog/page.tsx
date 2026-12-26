@@ -12,11 +12,11 @@ export async function generateMetadata(): Promise<Metadata> {
     return { title: "Blog", robots: { index: false, follow: false } };
   }
   return {
-  title: { absolute: "Developer Blog: AI Tools, Mobile & Web Tutorials | ZainCodes" },
-  description: "Practical guides on AI tools, Android, Flutter and full-stack development — exact-error fixes, tutorials and honest tech analysis from a working developer.",
+  title: { absolute: "Developer Blog: AI Tools, Mobile & Web Development | ZainCodes" },
+  description: "Practical guides on AI tools, Android, Flutter and full-stack development — exact-error fixes, production lessons and honest tech analysis from a working developer.",
   alternates: { canonical: "/blog" },
-  openGraph: { type: "website", title: "Developer Blog: AI Tools, Mobile & Web Tutorials | ZainCodes", description: "Practical guides on AI tools, Android, Flutter and full-stack development — exact-error fixes, tutorials and honest tech analysis from a working developer.", url: "/blog", images: [OG_COVER] },
-  twitter: { card: "summary_large_image", title: "Developer Blog: AI Tools, Mobile & Web Tutorials | ZainCodes", description: "Practical guides on AI tools, Android, Flutter and full-stack development — exact-error fixes, tutorials and honest tech analysis from a working developer.", images: [OG_COVER.url] },
+  openGraph: { type: "website", title: "Developer Blog: AI Tools, Mobile & Web Development | ZainCodes", description: "Practical guides on AI tools, Android, Flutter and full-stack development — exact-error fixes, production lessons and honest tech analysis from a working developer.", url: "/blog", images: [OG_COVER] },
+  twitter: { card: "summary_large_image", title: "Developer Blog: AI Tools, Mobile & Web Development | ZainCodes", description: "Practical guides on AI tools, Android, Flutter and full-stack development — exact-error fixes, production lessons and honest tech analysis from a working developer.", images: [OG_COVER.url] },
 };
 }
 
@@ -57,7 +57,7 @@ export default async function BlogIndexPage({
             <p className="eyebrow">Blog</p>
             <h1>AI, software engineering & modern development</h1>
             <p className="blog-lede">
-              Practical writing on shipping products — tools, architecture, and tutorials. No filler posts.
+              Practical writing on shipping products — tools, architecture, and production lessons. No filler posts.
             </p>
           </div>
           <form className="blog-search" action="/blog" method="get">

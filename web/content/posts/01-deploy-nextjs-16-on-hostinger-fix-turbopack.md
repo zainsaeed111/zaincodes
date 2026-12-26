@@ -108,4 +108,12 @@ Hosting choices come with real trade-offs. Hostinger Node.js Web Apps work well 
 
 That is why structuring your app cleanly—standard `next start` for Node hosts, `DATABASE_URL` for portable Postgres, and S3/R2-compatible storage—is worth the extra hour upfront. You never get locked into a single host.
 
-If you are shipping a [custom Next.js web application](/services/web-app-development) or need help untangling a production deployment, check out my [engineering background](/about) or [reach out directly](/contact) with your stack and build logs.
+The fix that mattered was not one setting. It was treating Hostinger as its own target: Webpack for production builds, a clean branch root, external database and storage, and a start script that lets the host own the port. Do those four things and Next.js 16 deploys stop being a coin flip.
+
+## Sources
+
+- [Next.js 16 release notes](https://nextjs.org/blog/next-16) — Turbopack as the default bundler and the `--webpack` build flag.
+- [Hostinger Node.js app documentation](https://docs.hostinger.com/node.js/creating-an-app) — framework detection, build settings, and Git-based deploys.
+
+
+Related: [Google Play's February 2027 deadlines](/blog/google-play-february-2027-deadlines-checklist) and [more about Zain Saeed](/about).
