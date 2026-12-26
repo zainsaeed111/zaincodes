@@ -14,13 +14,13 @@ export default function TermsPage() {
     <LegalPageShell eyebrow="Terms of Use" title="Terms of Use" updatedAt="December 16, 2026">
       <p>
         By accessing <strong>{SITE_NAME}</strong> ({SITE_URL}), you agree to the following terms governing the use of
-        editorial content, tutorials, and code examples published on this site.
+        editorial content, articles, and code examples published on this site.
       </p>
 
-      <h2>1. Use of Technical Tutorials &amp; Code Snippets</h2>
+      <h2>1. Use of Technical Articles &amp; Code Snippets</h2>
       <p>
         Code snippets shared in blog articles are provided for educational and software engineering reference. You are
-        welcome to adapt and use tutorial snippets in your own applications, subject to testing and verification in your
+        welcome to adapt and use code snippets in your own applications, subject to testing and verification in your
         own environment. Republishing full articles verbatim without written permission is prohibited.
       </p>
 

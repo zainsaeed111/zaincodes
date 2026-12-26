@@ -18,7 +18,7 @@ export default function DisclaimerPage() {
       updatedAt="December 16, 2026"
     >
       <p>
-        The tutorials, architecture comparisons, and deployment guides on <strong>{SITE_NAME}</strong> reflect
+        The articles, architecture comparisons, and deployment guides on <strong>{SITE_NAME}</strong> reflect
         practical software engineering experience at the time of writing. Frameworks, cloud pricing, and platform rules
         evolve rapidly—always check official documentation and test in staging before deploying to production.
       </p>
@@ -30,7 +30,7 @@ export default function DisclaimerPage() {
         benchmarks, or product comparisons.
       </p>
 
-      <h2>2. Affiliate Links Disclosure</h2>
+      <h2>2. Affiliate Disclosure</h2>
       <p>
         Some technical articles may include affiliate links to hosting providers, developer tools, or cloud services.
         If you sign up through an affiliate link, {SITE_NAME} may earn a referral commission at no extra cost to you.

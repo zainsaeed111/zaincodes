@@ -10,6 +10,7 @@ import {
   blogTags,
 } from "@/db/schema";
 import { CACHE_TAGS, cachedPublic } from "@/lib/cache";
+import { applyEditorialFixes } from "./editorial-fixes";
 
 export async function promoteDueScheduledPosts() {
   await ensureSchema();
@@ -128,7 +129,7 @@ async function getPublishedPostBySlugUncached(slug: string) {
     .where(and(eq(blogPosts.slug, slug), liveStatusFilter()))
     .limit(1);
 
-  if (post) return { post, redirectedFrom: null as string | null };
+  if (post) return { post: applyEditorialFixes(post), redirectedFrom: null as string | null };
 
   const [redir] = await db
     .select()
@@ -166,7 +167,7 @@ async function getPublishedPostBySlugUncached(slug: string) {
     .where(and(eq(blogPosts.slug, redir.toSlug), liveStatusFilter()))
     .limit(1);
 
-  return { post: target || null, redirectedFrom: slug };
+  return { post: target ? applyEditorialFixes(target) : null, redirectedFrom: slug };
 }
 
 async function listRelatedPostsUncached(postId: number, categoryId: number | null, limit = 3) {
@@ -323,7 +324,7 @@ async function getPublishedPostBySlugSafe(slug: string) {
   if (!repo) return { post: null, redirectedFrom: null as string | null };
   const publishedAt = repoPostDate(repo) ?? new Date();
   return {
-    post: {
+    post: applyEditorialFixes({
       id: -1,
       slug: repo.slug,
       title: repo.title,
@@ -345,7 +346,7 @@ async function getPublishedPostBySlugSafe(slug: string) {
       categoryName: REPO_CATEGORY_NAMES[repo.categorySlug] ?? null,
       categorySlug: repo.categorySlug,
       status: "published" as const,
-    },
+    }),
     redirectedFrom: null as string | null,
   };
 }
@@ -434,9 +435,9 @@ async function getPostTagNamesSafe(postId: number) {
 }
 
 /** Cached public reads — blog mutations invalidate the blog tag (instant-live). */
-export const listPublishedPosts = cachedPublic(listPublishedPostsSafe, "blog-posts-v2", [CACHE_TAGS.blog]);
-export const getPublishedPostBySlug = cachedPublic(getPublishedPostBySlugSafe, "blog-post-v2", [CACHE_TAGS.blog]);
-export const listRelatedPosts = cachedPublic(listRelatedPostsSafe, "blog-related-v2", [CACHE_TAGS.blog]);
-export const listBlogCategories = cachedPublic(listBlogCategoriesSafe, "blog-categories-v2", [CACHE_TAGS.blog]);
-export const listBlogTags = cachedPublic(listBlogTagsSafe, "blog-tags-v2", [CACHE_TAGS.blog]);
-export const getPostTagNames = cachedPublic(getPostTagNamesSafe, "blog-post-tags-v2", [CACHE_TAGS.blog]);
+export const listPublishedPosts = cachedPublic(listPublishedPostsSafe, "blog-posts-v3", [CACHE_TAGS.blog]);
+export const getPublishedPostBySlug = cachedPublic(getPublishedPostBySlugSafe, "blog-post-v3", [CACHE_TAGS.blog]);
+export const listRelatedPosts = cachedPublic(listRelatedPostsSafe, "blog-related-v3", [CACHE_TAGS.blog]);
+export const listBlogCategories = cachedPublic(listBlogCategoriesSafe, "blog-categories-v3", [CACHE_TAGS.blog]);
+export const listBlogTags = cachedPublic(listBlogTagsSafe, "blog-tags-v3", [CACHE_TAGS.blog]);
+export const getPostTagNames = cachedPublic(getPostTagNamesSafe, "blog-post-tags-v3", [CACHE_TAGS.blog]);
