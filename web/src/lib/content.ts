@@ -172,7 +172,9 @@ function fallbackProjects() {
 
 async function listPublishedProjectsUncached() {
   try {
-    return await listPublishedProjectsFromDb();
+    const projects = await listPublishedProjectsFromDb();
+    // Neon paused/empty must never render an empty (soft-404) /projects page.
+    return projects.length ? projects : fallbackProjects();
   } catch {
     return fallbackProjects();
   }
@@ -242,7 +244,11 @@ async function listPublishedProjectsFromDb() {
 }
 
 async function listEnabledProjectTypesUncached() {
-  return listProjectTypes();
+  try {
+    return await listProjectTypes();
+  } catch {
+    return [];
+  }
 }
 
 async function getProjectBySlugUncached(slug: string) {
@@ -273,7 +279,7 @@ async function getSeoUncached(entityType: string, entityKey: string) {
 
 /** Cached public reads — admin mutations invalidate tags (instant-live). */
 export const getHomeContent = cachedPublic(getHomeContentUncached, "home-content", [CACHE_TAGS.site, CACHE_TAGS.projects]);
-export const listPublishedProjects = cachedPublic(listPublishedProjectsUncached, "published-projects", [CACHE_TAGS.projects]);
+export const listPublishedProjects = cachedPublic(listPublishedProjectsUncached, "published-projects-v2", [CACHE_TAGS.projects]);
 export const listEnabledProjectTypes = cachedPublic(listEnabledProjectTypesUncached, "project-types", [CACHE_TAGS.projects]);
 export const getProjectBySlug = cachedPublic(getProjectBySlugUncached, "project-by-slug", [CACHE_TAGS.projects]);
 export const listPublishedServices = cachedPublic(listPublishedServicesUncached, "published-services", [CACHE_TAGS.services]);
