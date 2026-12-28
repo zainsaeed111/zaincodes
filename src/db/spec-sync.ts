@@ -58,7 +58,7 @@ const APPROVED_SERVICES = [
   },
 ];
 
-const APPROVED_PROJECTS = [
+export const APPROVED_PROJECTS = [
   {
     slug: "campus-insight-ii-skans",
     title: "SKANS Campus Insight",

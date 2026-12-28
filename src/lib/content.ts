@@ -19,6 +19,7 @@ import {
 import { listProjectTypes, loadTypeSlugsForProjects } from "@/lib/project-types";
 import { canonicalizeTypeSlug } from "@/lib/project-taxonomy";
 import { CACHE_TAGS, cachedPublic } from "@/lib/cache";
+import { APPROVED_PROJECTS } from "@/db/spec-sync";
 
 async function getHomeContentUncached() {
   await ensureSchema();
@@ -129,7 +130,55 @@ async function getHomeContentUncached() {
   };
 }
 
+function fallbackProjects() {
+  return APPROVED_PROJECTS.map((project, index) => ({
+    id: -(index + 1),
+    slug: project.slug,
+    title: project.title,
+    category: project.category,
+    workContext: "unassigned",
+    organizations: [] as Array<{ name: string; url?: string | null }>,
+    categoryIcon: null,
+    needsGroupReview: 0,
+    typeSlugs: project.typeSlugs,
+    projectTypes: [] as never[],
+    description: project.description,
+    longDescription: project.longDescription,
+    problem: project.problem,
+    solution: project.solution,
+    architecture: project.architecture,
+    technologies: project.technologies,
+    features: project.features,
+    highlights: project.highlights,
+    coverUrl: null,
+    thumbnailUrl: null,
+    videoUrl: null,
+    videoPosterUrl: null,
+    previewStyle: "banner",
+    showcaseMode: "static",
+    showcaseAutoplay: 1,
+    slideshowIntervalMs: 4200,
+    imageFit: "cover",
+    bannerAspect: "16/10",
+    scrollPreview: 0,
+    showcaseImageOrder: [] as string[],
+    isFeatured: project.isFeatured,
+    playStoreLink: project.playStoreLink,
+    liveLink: project.liveLink,
+    githubLink: null,
+    screenshots: [] as never[],
+  }));
+}
+
 async function listPublishedProjectsUncached() {
+  try {
+    return await listPublishedProjectsFromDb();
+  } catch {
+    return fallbackProjects();
+  }
+}
+
+async function listPublishedProjectsFromDb() {
   await ensureSchema();
   const db = getDb();
   const rows = await db
