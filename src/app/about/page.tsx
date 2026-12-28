@@ -30,7 +30,17 @@ export default async function AboutPage() {
     "@context": "https://schema.org",
     "@type": "ProfilePage",
     url: `${SITE_URL}/about`,
-    mainEntity: { "@id": `${SITE_URL}/#person` },
+    mainEntity: {
+      "@type": "Person",
+      "@id": `${SITE_URL}/#person`,
+      name: "Zain Saeed",
+      url: SITE_URL,
+      image: `${SITE_URL}/profile-hero.jpg`,
+      jobTitle: "Software Engineer",
+      description:
+        "Remote Software Engineer with 5+ years of production experience in mobile apps (Flutter and Android Kotlin), full-stack web backends, and micro-SaaS products.",
+      sameAs: [linkedinUrl, "https://github.com/zainsaeed111"],
+    },
   };
 
   return (

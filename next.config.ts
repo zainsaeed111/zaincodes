@@ -45,6 +45,9 @@ const nextConfig: NextConfig = {
       { source: "/services/custom-software-development", destination: "/services/web-app-development", permanent: true },
       { source: "/services/desktop-application-development", destination: "/services", permanent: true },
       { source: "/projects/:slug", destination: "/portfolio/:slug", permanent: true },
+      { source: "/portfolio", destination: "/projects", permanent: true },
+      { source: "/pricing", destination: "/services", permanent: true },
+      { source: "/privacy", destination: "/privacy-policy", permanent: true },
     ];
   },
 };

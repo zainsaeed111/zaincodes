@@ -153,7 +153,7 @@ export function applyEditorialFixes<
     ...post,
     ...(isClaude && post.title !== undefined ? { title: CLAUDE_TITLE } : {}),
     ...(isClaude && post.excerpt !== undefined ? { excerpt: CLAUDE_EXCERPT } : {}),
-    ...(isClaude && post.seoTitle !== undefined ? { seoTitle: "Claude Code 2x Usage Until Jan 3: Reset Expired" } : {}),
+    ...(isClaude && post.seoTitle !== undefined ? { seoTitle: "Claude Code 2x Usage Until Jan 3, 2027 — Half Rate" } : {}),
     seoDescription: meta,
     ...(bodyHtml !== undefined ? { bodyHtml } : {}),
     ...(changedBody ? { updatedAt: finishing ? FINISHING_FIX_DATE : EDITORIAL_FIX_DATE } : {}),

@@ -73,5 +73,35 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }));
   }
 
-  return [...coreRoutes, ...serviceRoutes, ...projectRoutes, ...blogIndexRoutes, ...blogRoutes, ...categoryRoutes];
+  // DB-down fallback (Neon paused): portfolio case studies and used blog
+  // categories must stay in the sitemap, otherwise Google sees them vanish
+  // (discovered pages dropped 37 -> 24 in Search Console, 28 Dec 2026).
+  if (projectRoutes.length === 0) {
+    const fallbackProjects = [
+      "campus-insight-ii-skans",
+      "foxtserve",
+      "foxtinn-hotel-operations",
+      "baby-sos-childcare",
+      "beep",
+      "rabbet-paylink-fintech",
+      "parrotpal-ai-calorie-tracker",
+      "forsa-multivendor-ecommerce",
+      "jkl-therapy-medical",
+      "flutter-web-ecommerce",
+    ];
+    projectRoutes = fallbackProjects.map((slug) => ({
+      url: `${base}/portfolio/${slug}`,
+      lastModified: new Date(),
+    }));
+  }
+  if (categoryRoutes.length === 0) {
+    const used = new Set(repoPublishedPosts().map((post) => post.categorySlug).filter(Boolean));
+    categoryRoutes = [...used].map((slug) => ({
+      url: `${base}/blog/category/${slug}`,
+      lastModified: new Date(),
+    }));
+  }
+
+  const all = [...coreRoutes, ...serviceRoutes, ...projectRoutes, ...blogIndexRoutes, ...blogRoutes, ...categoryRoutes];
+  return [...new Map(all.map((route) => [route.url, route])).values()];
 }
