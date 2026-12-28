@@ -4,7 +4,7 @@ slug: android-developer-verification-2027-register-before-march-1
 category: mobile-development
 tags: Android, Google Play, Developer Verification, App Distribution, Security
 seoTitle: Android Developer Verification 2027: March 1 Guide
-seoDescription: Android developer verification rolls out globally from January 2027. Who must register package names before March 1, who is auto-registered, and the steps.
+seoDescription: Android developer verification: global rollout January 2027, register by 1 March 2027. Play-only vs outside-Play checklists, fees and D-U-N-S timing.
 excerpt: From January 2027, apps on certified Android devices must come from a verified developer with registered package name and signing key. Play developers are mostly auto-registered — everyone else has homework.
 featuredImageUrl: https://images.pexels.com/photos/27742642/pexels-photo-27742642/free-photo-of-a-person-s-finger-is-touching-a-tablet-screen.jpeg?auto=compress&w=1260&h=750&dpr=1
 featuredImageAlt: Close-up of a finger entering a passcode on a smartphone security screen, representing Android developer identity verification
@@ -24,7 +24,7 @@ Publish only on Google Play? You probably have almost nothing to do — but "pro
 
 - **What:** Certified devices (Android 8+, via Play services) require apps registered by a verified developer — identity, package name, signing key — whatever the download source.
 - **When:** Four countries since 30 Sep 2026; global from January 2027 (Play, Galaxy Store, Honor, Oppo, Xiaomi, Transsion, vivo); other stores by March; target date **1 March 2027**.
-- **Play-only:** About 99% of Play apps auto-registered. Still check Play Console.
+- **Play-only:** Over 99% of Play apps auto-registered. Still check Play Console.
 - **Everyone else:** Verify identity, register every package + signing key. Need a D-U-N-S number? Start now — up to 28 days.
 
 ## What exactly is verified?
@@ -51,7 +51,7 @@ It also sits in a crowded season: February brings Play trader status, 16 KB, and
 
 ## Case 1: You publish only on Google Play
 
-The easy case, by design. Play verified your identity at account creation, and with Play App Signing Google holds your signing key. From those, Google says it auto-registered about **99% of Play apps**. In that group: nothing to submit, nothing to pay.
+The easy case, by design. Play verified your identity at account creation, and with Play App Signing Google holds your signing key. From those, Google says it auto-registered **over 99% of Play apps**. In that group: nothing to submit, nothing to pay.
 
 Do not assume membership. The remaining slice is accounts with something unusual — a key Google does not hold, incomplete identity verification, old account details. Settle it in five minutes:
 
@@ -115,7 +115,7 @@ In Console anyway? Glance at February too — our [16 KB page-size guide](/blog/
 
 **When does it affect my users?** Already in four countries since 30 Sep 2026; global rollout January 2027, expanding for months; be ready by 1 March 2027.
 
-**Play-only — what do I do?** Check status in Play Console. ~99% auto-registered; most do nothing further.
+**Play-only — what do I do?** Check status in Play Console. Over 99% auto-registered; most do nothing further.
 
 **APKs from my website?** Verify and register each package/key — Play Console if you have it, else Android Developer Console full distribution (US$25).
 
@@ -129,10 +129,9 @@ In Console anyway? Glance at February too — our [16 KB page-size guide](/blog/
 
 Verification is a small task with a long tail of exceptions: five-minute check for most Play developers; identity paperwork plus ten minutes per package for everyone else — easy in January, miserable in late February with a D-U-N-S or client account in the way. List your packages, check the consoles, register what's missing while this is still a calendar entry, not a support ticket.
 
-*Checked against Google guidance and Dec 2026 coverage, 23 Dec 2026. Rollout still updating; confirm on official pages before acting.*
+*Checked against official Google guidance, 27 Dec 2026. Rollout still updating; confirm on official pages before acting.*
 
 ## Sources
 
 - [Android developer verification — official overview](https://developer.android.com/developer-verification)
 - [Official announcement, 19 November 2026](https://developer.android.com/blog/posts/android-developer-verification-2027)
-- Coverage checked 23 Dec 2026: https://kodevane.com/blog/android-developer-verification-2027 · https://appmama.app/blog/android-developer-verification · https://thebuildly.com/blog/android-developer-verification-what-businesses-with-their-own-app-must-do-by-march-2027
