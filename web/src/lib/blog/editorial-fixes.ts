@@ -7,6 +7,7 @@
  * publishedAt; updatedAt only moves to the fix date for posts changed.
  */
 export const EDITORIAL_FIX_DATE = new Date("2026-12-26T00:00:00Z");
+export const FINISHING_FIX_DATE = new Date("2026-12-28T00:00:00Z");
 
 export const META_DESCRIPTIONS: Record<string, string> = {
   "claude-opus-5-6-vs-sonnet-5-6-coding-2027":
@@ -14,7 +15,9 @@ export const META_DESCRIPTIONS: Record<string, string> = {
   "google-play-february-2027-deadlines-checklist":
     "February 2027 brings three Google Play deadlines in two weeks: trader status, 16 KB page sizes, and memory limits. What each rule says and what to fix first.",
   "claude-code-2x-usage-free-reset-december-2026":
-    "Anthropic counts Claude usage at half rate until January 3, 2027, and eligible paid plans get one free reset expiring December 24. Who qualifies, when to press it.",
+    "Claude Code usage counts at half rate until January 3, 2027. The one-time free reset expired on December 25 PKT — who qualified, and how the half-rate window works.",
+  "android-developer-verification-2027-register-before-march-1":
+    "Android developer verification: global rollout January 2027, register by 1 March 2027. Play-only vs outside-Play checklists, fees and D-U-N-S timing.",
   "ai-agents-now-use-your-computer-skydive-gemini-copilot":
     "ChatGPT Skydive, Gemini Agent, and GitHub Copilot computer use compared: prices, limits, safety rules, and which agent fits desktop, Google, or developer work.",
   "gemini-helium-explained-price-free-access-should-you-switch":
@@ -42,6 +45,8 @@ function fixCursorBody(html: string): string {
   out = out.replace(/\s*If you(?:'|\u2019)re building a mobile product[^<]*(?:<a[^>]*>[^<]*<\/a>)?[^<]*\./, "");
   // Final pitch paragraph out; post ends on the 7-day test line + sign-off.
   out = out.replace(/<p>[^<]*want it built with this level of care[\s\S]*?<\/p>/, "");
+  // Bottom pitch paragraphs out (services/contact/projects links in prose form).
+  out = out.replace(/<p>[^<]*<a href="(?:https:\/\/zaincodes\.tech)?\/(?:services\/|contact|projects)[^"]*"[^>]*>[\s\S]*?<\/p>/g, "");
   // Related service/contact links out (keep the related article link).
   out = out.replace(/<li>[^<]*<a href="\/services\/[^"]*"[^>]*>[\s\S]*?<\/li>/g, "");
   out = out.replace(/<li>[^<]*<a href="\/contact"[^>]*>[\s\S]*?<\/li>/g, "");
@@ -72,19 +77,85 @@ function fixNextBody(html: string): string {
   return out;
 }
 
-export function applyEditorialFixes<T extends { slug: string; seoDescription?: string | null; bodyHtml?: string | null; updatedAt?: Date | string | null }>(post: T): T {
+
+const CLAUDE_TITLE = "Claude Code 2x Usage Until Jan 3: Half-Rate Window, Reset Expired";
+const CLAUDE_EXCERPT =
+  "Anthropic counts Claude usage at half rate until January 3, 2027. The one-time free reset has expired — here is who qualified and how to use the remaining half-rate window.";
+
+function fixClaudeBody(html: string): string {
+  let out = html;
+  if (!out.includes("the one-time free reset expired")) {
+    out =
+      "<p><strong>Update 28 December 2026:</strong> the one-time free reset expired on 25 December at 12:59pm PKT. Half-rate usage continues until 3 January 2027.</p>\n" +
+      out;
+  }
+  out = out
+    .replace(/most existing paid plans also get <strong>one free limit reset<\/strong>\. The catch is the reset: you have to use it by/g,
+      "most existing paid plans also received <strong>one free limit reset</strong>, but that reset had to be used by")
+    .replace(/or it disappears/g, "and has now expired")
+    .replace(/that deadline is <strong>Friday, December 25 at 12:59pm PKT<\/strong> — lunchtime on Christmas Day, easy to miss if you only saw the Pacific date\. Here is exactly who qualifies, where the reset lives, and the smartest moment to press it\./g,
+      "that deadline was <strong>Friday, December 25 at 12:59pm PKT</strong>. Here is exactly who qualifies for the half-rate window, who received the reset, and what still applies until January 3.")
+    .replace(/<strong>Free reset:<\/strong> Plans that started before December 21 at 10am PT get one reset that clears five-hour and weekly usage\. Find it in <strong>Settings &gt; Usage<\/strong>\. Use it by December 24, 11:59pm PT \(December 25, 12:59pm PKT\)\./g,
+      "<strong>Free reset (expired):</strong> Plans that started before December 21 at 10am PT received one reset that cleared five-hour and weekly usage. It had to be used by December 24, 11:59pm PT (December 25, 12:59pm PKT) and is no longer available.")
+    .replace(/The Free Reset: Who Gets It and Where It Lives/g, "The Free Reset: Who Received It (Now Expired)")
+    .replace(/It only goes to/g, "It only went to")
+    .replace(/you get the half-rate usage but no reset/g, "you received the half-rate usage but no reset")
+    .replace(/When Should You Press the Reset\?/g, "The Reset Deadline Has Passed")
+    .replace(/How do I claim the free Claude limit reset\?/g, "Can I still claim the free Claude limit reset?")
+    .replace(/Open Settings &gt; Usage on Claude web, desktop or mobile and use the reset listed there\. It is only available to plans that started, and seats added, before December 21, 2026 at 10am PT, and it expires on December 24 at 11:59pm PT — December 25 at 12:59pm Pakistan time\./g,
+      "No. The reset was only available to plans that started, and seats added, before December 21, 2026 at 10am PT, and it expired on December 24 at 11:59pm PT — December 25 at 12:59pm Pakistan time. The half-rate usage window continues until January 3, 2027.")
+    .replace(/The free reset, however, only goes to plans that started before the cutoff\./g,
+      "The free reset, however, only went to plans that started before the cutoff, and it has now expired.")
+    .replace(/Does the reset change my weekly reset day\?/g, "Did the reset change my weekly reset day?")
+    .replace(/The reset clears your current five-hour and weekly usage, including Fable where it is included in your plan, but your usual reset times stay exactly where they were\./g,
+      "The reset cleared the then-current five-hour and weekly usage, including Fable where it was included in the plan, but the usual reset times stayed exactly where they were.");
+  // Drop the now-obsolete press-timing advice paragraphs if present in DB copy.
+  out = out.replace(/<p>A practical plan for Claude Code users: run your heaviest tasks between now and January 3 while usage counts half, keep an eye on Settings &gt; Usage, and spend the reset[\s\S]*?<\/p>/,
+    "<p>A practical plan for Claude Code users: run your heaviest tasks between now and January 3 while usage counts half, and keep an eye on Settings &gt; Usage so the return to normal counting on January 4 (Pakistan time) does not surprise you mid-task.</p>");
+  return out;
+}
+
+function fixAndroidBody(html: string): string {
+  return html
+    .replace(/About 99% of Play apps/g, "Over 99% of Play apps")
+    .replace(/auto-registered about <strong>99% of Play apps<\/strong>/g, "auto-registered <strong>over 99% of Play apps</strong>")
+    .replace(/~99% auto-registered/g, "Over 99% auto-registered")
+    .replace(/Checked against Google guidance and Dec 2026 coverage, 23 Dec 2026\./g, "Checked against official Google guidance, 27 Dec 2026.")
+    .replace(/<li>Coverage checked 23 Dec 2026:[\s\S]*?<\/li>/g, "")
+    .replace(/<p>Coverage checked 23 Dec 2026:[\s\S]*?<\/p>/g, "");
+}
+
+export function applyEditorialFixes<
+  T extends {
+    slug: string;
+    title?: string | null;
+    excerpt?: string | null;
+    seoTitle?: string | null;
+    seoDescription?: string | null;
+    bodyHtml?: string | null;
+    updatedAt?: Date | string | null;
+  },
+>(post: T): T {
   const meta = META_DESCRIPTIONS[post.slug];
   if (!meta) return post;
   let bodyHtml = post.bodyHtml ?? undefined;
   if (bodyHtml && post.slug === "cursor-is-now-grok-build-claude-code-2027") bodyHtml = fixCursorBody(bodyHtml);
   if (bodyHtml && post.slug === "deploy-nextjs-16-on-hostinger-fix-turbopack") bodyHtml = fixNextBody(bodyHtml);
-  const changedBody =
+  if (bodyHtml && post.slug === "claude-code-2x-usage-free-reset-december-2026") bodyHtml = fixClaudeBody(bodyHtml);
+  if (bodyHtml && post.slug === "android-developer-verification-2027-register-before-march-1") bodyHtml = fixAndroidBody(bodyHtml);
+  const finishing =
     post.slug === "cursor-is-now-grok-build-claude-code-2027" ||
-    post.slug === "deploy-nextjs-16-on-hostinger-fix-turbopack";
+    post.slug === "claude-code-2x-usage-free-reset-december-2026" ||
+    post.slug === "android-developer-verification-2027-register-before-march-1";
+  const changedBody = finishing || post.slug === "deploy-nextjs-16-on-hostinger-fix-turbopack";
+  const isClaude = post.slug === "claude-code-2x-usage-free-reset-december-2026";
   return {
     ...post,
+    ...(isClaude && post.title !== undefined ? { title: CLAUDE_TITLE } : {}),
+    ...(isClaude && post.excerpt !== undefined ? { excerpt: CLAUDE_EXCERPT } : {}),
+    ...(isClaude && post.seoTitle !== undefined ? { seoTitle: "Claude Code 2x Usage Until Jan 3: Reset Expired" } : {}),
     seoDescription: meta,
     ...(bodyHtml !== undefined ? { bodyHtml } : {}),
-    ...(changedBody ? { updatedAt: EDITORIAL_FIX_DATE } : {}),
+    ...(changedBody ? { updatedAt: finishing ? FINISHING_FIX_DATE : EDITORIAL_FIX_DATE } : {}),
   };
 }
