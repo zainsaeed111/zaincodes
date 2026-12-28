@@ -1,11 +1,11 @@
 ---
-title: Claude Code 2x Usage Until Jan 3: Claim Your Free Reset Before Dec 24
+title: Claude Code 2x Usage Until Jan 3: Half-Rate Window, Reset Expired
 slug: claude-code-2x-usage-free-reset-december-2026
 category: ai-tools-automation
 tags: Claude Code, Claude, Anthropic, AI Coding Tools, Usage Limits
-seoTitle: Claude 2x Usage + Free Reset: Deadline Dec 24 (PKT Time)
-seoDescription: Claude usage counts half until Jan 3, 2027, and eligible plans get one free limit reset. Here is who qualifies, where to claim it, and the Pakistan-time deadline.
-excerpt: Anthropic is counting Claude usage at half rate until January 3, and eligible paid plans get one free limit reset — but the reset expires on December 24. Here is how to claim it and when to press it.
+seoTitle: Claude Code 2x Usage Until Jan 3: Reset Expired
+seoDescription: Claude Code usage counts at half rate until January 3, 2027. The one-time free reset expired on December 25 PKT — who qualified, and how the half-rate window works.
+excerpt: Anthropic counts Claude usage at half rate until January 3, 2027. The one-time free reset has expired — here is who qualified and how to use the remaining half-rate window.
 featuredImageUrl: https://images.pexels.com/photos/6424584/pexels-photo-6424584.jpeg?auto=compress&w=1260&h=750&dpr=1
 featuredImageAlt: Programming code on a computer screen in a dark room, representing a Claude Code session
 authorName: Zain Saeed
@@ -14,14 +14,16 @@ status: published
 publishedAt: 2026-12-22
 ---
 
-If you use Claude Code and keep hitting your usage limit mid-task, this week is different. Anthropic's holiday promotion, which started on December 21, 2026, counts your usage at half the usual rate until January 3, 2027 — and most existing paid plans also get **one free limit reset**. The catch is the reset: you have to use it by **December 24 at 11:59pm Pacific Time**, or it disappears.
+**Update 28 December 2026:** the one-time free reset expired on 25 December at 12:59pm PKT. Half-rate usage continues until 3 January 2027.
 
-For readers in Pakistan, that deadline is **Friday, December 25 at 12:59pm PKT** — lunchtime on Christmas Day, easy to miss if you only saw the Pacific date. Here is exactly who qualifies, where the reset lives, and the smartest moment to press it.
+If you use Claude Code and keep hitting your usage limit mid-task, this window is different. Anthropic's holiday promotion, which started on December 21, 2026, counts your usage at half the usual rate until January 3, 2027. Most existing paid plans also received **one free limit reset**, but that reset had to be used by **December 24 at 11:59pm Pacific Time** and has now expired.
+
+For readers in Pakistan, that deadline was **Friday, December 25 at 12:59pm PKT**. Here is exactly who qualifies for the half-rate window, who received the reset, and what still applies until January 3.
 
 ## TL;DR
 
 - **2x usage:** From December 21, 2026 (11am PT) to January 3, 2027 (4pm PT), usage on eligible paid plans counts half as much toward both the five-hour and weekly limits. It applies automatically — there is nothing to claim.
-- **Free reset:** Plans that started before December 21 at 10am PT get one reset that clears five-hour and weekly usage. Find it in **Settings > Usage**. Use it by December 24, 11:59pm PT (December 25, 12:59pm PKT).
+- **Free reset (expired):** Plans that started before December 21 at 10am PT received one reset that cleared five-hour and weekly usage. It had to be used by December 24, 11:59pm PT (December 25, 12:59pm PKT) and is no longer available.
 - **Where it works:** Claude on web, desktop and mobile, and Claude Code. It does not cover the API or usage credits.
 - **Who is out:** Free plans, usage-based Enterprise, and Claude accessed through Amazon Bedrock, Google Cloud, Microsoft Foundry or Claude Platform on AWS.
 
@@ -46,30 +48,19 @@ You qualify if you are on a **Pro, Max, Ultra, Team or seat-based Enterprise** p
 - Free plans are not included, and neither are usage-based Enterprise plans, HIPAA-enabled organisations, or Enterprise plans for government agencies and public schools or universities.
 - Anthropic may close the offer to new subscribers early, and accounts flagged for possible abuse may be excluded.
 
-## The Free Reset: Who Gets It and Where It Lives
+## The Free Reset: Who Received It (Now Expired)
 
-The reset is stricter than the 2x rate. It only goes to **plans that started, and seats that were added, before December 21 at 10am PT**. If you subscribed after that moment, you get the half-rate usage but no reset.
+The reset was stricter than the 2x rate. It only went to **plans that started, and seats that were added, before December 21 at 10am PT**. If you subscribed after that moment, you received the half-rate usage but no reset.
 
-To find and use it:
+While it was available, the reset lived in **Settings > Usage** on Claude web, desktop and mobile, and had to be used before **December 24, 11:59pm PT**. That deadline has passed, so there is nothing left to claim.
 
-1. Open Claude on the web, desktop or mobile.
-2. Go to **Settings > Usage**.
-3. Look for the reset listed there and use it before **December 24, 11:59pm PT**.
+Using the reset cleared the then-current five-hour and weekly usage, including Fable usage where it was part of the plan. It did not change the usual reset times, and it had no cash value — unused, it simply expired.
 
-Using the reset clears your current five-hour and weekly usage, including Fable usage where it is part of your plan. It does not change your usual reset times, and it has no cash value — unused, it simply expires.
+## The Reset Deadline Has Passed
 
-One trap: if you have **usage credits turned on**, Anthropic says you may not be offered the reset when you hit a limit, because your work rolls onto paid credits instead of stopping. Do not wait for a prompt at the limit screen. Check Settings > Usage directly, before you start paying for overflow.
+The reset cleared whatever usage had accumulated when it was pressed, so timing mattered while it was available. That decision is now closed: the reset expired on December 25 at 12:59pm PKT and cannot be claimed late.
 
-## When Should You Press the Reset?
-
-The reset clears what you have used so far, so its value depends entirely on timing:
-
-- **Pressing it on a fresh week wastes it.** If your weekly bar is at 10%, you clear almost nothing.
-- **The sweet spot is a nearly full weekly bar**, ideally just before a heavy coding session — a big refactor, a migration, or a long agent run in Claude Code.
-- **Check your weekly reset day first.** If your normal weekly reset lands on December 23 anyway, save the free reset for after it, but remember the December 24 deadline. The reset does not move your scheduled reset, so using it right after a natural reset is the worst timing of all.
-- **Do not let it expire unused.** If December 24 arrives and your bar is only half full, use it anyway. Half a week back is worth more than zero.
-
-A practical plan for Claude Code users: run your heaviest tasks between now and January 3 while usage counts half, keep an eye on Settings > Usage, and spend the reset the moment your weekly bar gets close to full — or on December 24 at the latest.
+What remains is the half-rate window. A practical plan for Claude Code users: run your heaviest tasks between now and January 3 while usage counts half, and keep an eye on Settings > Usage so the return to normal counting on January 4 (Pakistan time) does not surprise you mid-task.
 
 ## What the Promotion Does Not Cover
 
@@ -105,17 +96,17 @@ But be honest about the maths. The promotion is temporary, the free reset only g
 
 Yes. Anthropic's terms say the half-rate counting applies everywhere your plan's limits apply, including Claude on web, desktop and mobile, and Claude Code. It does not apply to API usage or usage credits.
 
-### How do I claim the free Claude limit reset?
+### Can I still claim the free Claude limit reset?
 
-Open Settings > Usage on Claude web, desktop or mobile and use the reset listed there. It is only available to plans that started, and seats added, before December 21, 2026 at 10am PT, and it expires on December 24 at 11:59pm PT — December 25 at 12:59pm Pakistan time.
+No. The reset was only available to plans that started, and seats added, before December 21, 2026 at 10am PT, and it expired on December 24 at 11:59pm PT — December 25 at 12:59pm Pakistan time. The half-rate usage window continues until January 3, 2027.
 
 ### I subscribed after December 21. Do I still get anything?
 
-If your account was created before December 21 at 10am PT, you get the 2x usage rate until January 3, 2027, even if you subscribe during the promotion. The free reset, however, only goes to plans that started before the cutoff.
+If your account was created before December 21 at 10am PT, you get the 2x usage rate until January 3, 2027, even if you subscribe during the promotion. The free reset, however, only went to plans that started before the cutoff, and it has now expired.
 
-### Does the reset change my weekly reset day?
+### Did the reset change my weekly reset day?
 
-No. The reset clears your current five-hour and weekly usage, including Fable where it is included in your plan, but your usual reset times stay exactly where they were.
+No. The reset cleared the then-current five-hour and weekly usage, including Fable where it was included in the plan, but the usual reset times stayed exactly where they were.
 
 ### What happens on January 3?
 

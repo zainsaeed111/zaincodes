@@ -287,7 +287,9 @@ async function listPublishedPostsSafe(opts?: {
   try {
     const result = await listPublishedPostsUncached({ ...opts, limit: limit + repo.length, offset: 0 });
     const dbSlugs = new Set(result.posts.map((p) => p.slug));
-    const merged = [...result.posts, ...repo.filter((p) => !dbSlugs.has(p.slug))].sort(
+    const merged = [...result.posts, ...repo.filter((p) => !dbSlugs.has(p.slug))]
+      .map((p) => applyEditorialFixes(p))
+      .sort(
       (a, b) => (b.publishedAt?.getTime() ?? 0) - (a.publishedAt?.getTime() ?? 0),
     );
     return {
@@ -296,7 +298,7 @@ async function listPublishedPostsSafe(opts?: {
       category: result.category,
     };
   } catch {
-    const sorted = [...repo].sort(
+    const sorted = [...repo].map((p) => applyEditorialFixes(p)).sort(
       (a, b) => (b.publishedAt?.getTime() ?? 0) - (a.publishedAt?.getTime() ?? 0),
     );
     return {
@@ -354,13 +356,13 @@ async function getPublishedPostBySlugSafe(slug: string) {
 async function listRelatedPostsSafe(postId: number, categoryId: number | null, limit = 3) {
   try {
     const related = await listRelatedPostsUncached(postId, categoryId, limit);
-    if (related.length >= limit) return related;
+    if (related.length >= limit) return related.map((p) => applyEditorialFixes(p));
     const seen = new Set(related.map((p) => p.slug));
     const extra = repoPublishedPosts()
       .filter((p) => !seen.has(p.slug))
       .map((p, i) => {
         const item = repoListItem(p, i);
-        return {
+        return applyEditorialFixes({
           id: item.id,
           slug: item.slug,
           title: item.title,
@@ -368,15 +370,15 @@ async function listRelatedPostsSafe(postId: number, categoryId: number | null, l
           featuredImageUrl: item.featuredImageUrl,
           readingMinutes: item.readingMinutes,
           publishedAt: item.publishedAt,
-        };
+        });
       });
-    return [...related, ...extra].slice(0, limit);
+    return [...related, ...extra].map((p) => applyEditorialFixes(p)).slice(0, limit);
   } catch {
     return repoPublishedPosts()
       .slice(0, limit)
       .map((p, i) => {
         const item = repoListItem(p, i);
-        return {
+        return applyEditorialFixes({
           id: item.id,
           slug: item.slug,
           title: item.title,
@@ -384,7 +386,7 @@ async function listRelatedPostsSafe(postId: number, categoryId: number | null, l
           featuredImageUrl: item.featuredImageUrl,
           readingMinutes: item.readingMinutes,
           publishedAt: item.publishedAt,
-        };
+        });
       });
   }
 }
@@ -435,9 +437,9 @@ async function getPostTagNamesSafe(postId: number) {
 }
 
 /** Cached public reads — blog mutations invalidate the blog tag (instant-live). */
-export const listPublishedPosts = cachedPublic(listPublishedPostsSafe, "blog-posts-v3", [CACHE_TAGS.blog]);
-export const getPublishedPostBySlug = cachedPublic(getPublishedPostBySlugSafe, "blog-post-v3", [CACHE_TAGS.blog]);
-export const listRelatedPosts = cachedPublic(listRelatedPostsSafe, "blog-related-v3", [CACHE_TAGS.blog]);
-export const listBlogCategories = cachedPublic(listBlogCategoriesSafe, "blog-categories-v3", [CACHE_TAGS.blog]);
-export const listBlogTags = cachedPublic(listBlogTagsSafe, "blog-tags-v3", [CACHE_TAGS.blog]);
-export const getPostTagNames = cachedPublic(getPostTagNamesSafe, "blog-post-tags-v3", [CACHE_TAGS.blog]);
+export const listPublishedPosts = cachedPublic(listPublishedPostsSafe, "blog-posts-v4", [CACHE_TAGS.blog]);
+export const getPublishedPostBySlug = cachedPublic(getPublishedPostBySlugSafe, "blog-post-v4", [CACHE_TAGS.blog]);
+export const listRelatedPosts = cachedPublic(listRelatedPostsSafe, "blog-related-v4", [CACHE_TAGS.blog]);
+export const listBlogCategories = cachedPublic(listBlogCategoriesSafe, "blog-categories-v4", [CACHE_TAGS.blog]);
+export const listBlogTags = cachedPublic(listBlogTagsSafe, "blog-tags-v4", [CACHE_TAGS.blog]);
+export const getPostTagNames = cachedPublic(getPostTagNamesSafe, "blog-post-tags-v4", [CACHE_TAGS.blog]);
