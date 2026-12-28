@@ -11,6 +11,17 @@ export function proxy(request: NextRequest) {
     url.port = "";
     return NextResponse.redirect(url, 301);
   }
+  const legacy: Record<string, string> = {
+    "/portfolio": "/projects",
+    "/pricing": "/services",
+    "/privacy": "/privacy-policy",
+  };
+  const destination = legacy[request.nextUrl.pathname];
+  if (destination) {
+    const url = request.nextUrl.clone();
+    url.pathname = destination;
+    return NextResponse.redirect(url, 301);
+  }
   return NextResponse.next();
 }
 
