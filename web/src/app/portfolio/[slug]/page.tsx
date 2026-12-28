@@ -31,11 +31,14 @@ export async function generateMetadata({
   const coverUrl = project.coverUrl || defaultProjectMedia(project)?.cover.url;
   const metaTitle =
     slug === "campus-insight-ii-skans"
-      ? "Android LMS & Secure Video Playback | Campus Insight"
+      ? "Campus Insight LMS App — Android Case Study by Zain Saeed"
       : `${project.title} Case Study`;
   return {
     title: slug === "campus-insight-ii-skans" ? { absolute: metaTitle } : metaTitle,
-    description: project.description || project.longDescription || undefined,
+    description:
+      slug === "campus-insight-ii-skans"
+        ? "Campus Insight LMS (SKANS, 10K+ downloads): Zain Saeed's Android contribution — secure Media3 video, signed URLs, offline lessons, Zoom classes."
+        : project.description || project.longDescription || undefined,
     alternates: { canonical: `/portfolio/${slug}` },
     openGraph: {
       title: project.title,
