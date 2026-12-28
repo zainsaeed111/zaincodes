@@ -3,7 +3,7 @@ import { JetBrains_Mono, Manrope, Sora } from "next/font/google";
 import Script from "next/script";
 import { SiteHeader } from "@/components/SiteHeader";
 import { getHomeContent } from "@/lib/content";
-import { listPublishedPosts } from "@/lib/blog/queries";
+import { listPublishedPosts, repoPublishedPosts } from "@/lib/blog/queries";
 import { getMonetizationConfig } from "@/lib/blog/monetization";
 import { SiteFooter } from "@/components/SiteFooter";
 import { WhatsAppFab } from "@/components/WhatsAppFab";
@@ -76,10 +76,12 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     social = (content.social || []).map((s) => ({ name: s.name, url: s.url }));
     whatsapp = content.settings?.whatsappE164 || content.contact?.phone || null;
     hasResume = Boolean(content.resume);
-    hasBlogPosts = blogState.total > 0;
+    hasBlogPosts = blogState.total > 0 || repoPublishedPosts().length > 0;
     adsenseClientId = monetization.enabled ? monetization.adsenseClientId : null;
   } catch {
-    // DB may still be warming on first boot
+    // DB may be down (Neon paused) — repo posts still make the blog real,
+    // so nav/footer must keep linking to it for crawlers and readers.
+    hasBlogPosts = repoPublishedPosts().length > 0;
   }
 
   const approvedSameAs = [
