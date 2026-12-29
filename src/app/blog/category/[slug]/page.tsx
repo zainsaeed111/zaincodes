@@ -14,9 +14,16 @@ export async function generateMetadata({
   const { slug } = await params;
   const { category, total } = await listPublishedPosts({ categorySlug: slug, limit: 1 });
   if (!category) return { title: "Category", robots: { index: false, follow: false } };
+  const descriptions: Record<string, string> = {
+    "ai-tools-automation": "AI tools and automation guides from a working developer: Claude Code, Google AI Studio, AI app builders, real prices, limits and production lessons.",
+    "mobile-development": "Android and Flutter development guides: Google Play rules, Kotlin, Firebase, exact-error fixes and production lessons from shipped mobile apps.",
+    "web-full-stack-development": "Next.js, NestJS and full-stack development guides: deployment fixes, backends, databases and production lessons from real projects.",
+    "technology-trends-analysis": "Technology trends and analysis for developers: what is actually changing, what it costs, and what to learn or ignore in 2027.",
+    "developer-tutorials": "Developer tutorials and checklists: step-by-step fixes for Android, Flutter, Next.js and Google Play problems developers actually hit.",
+  };
   return {
-    title: `${category.name} — Blog`,
-    description: `Articles in ${category.name} from ZainCodes.`,
+    title: `${category.name} — ZainCodes Blog`,
+    description: descriptions[slug] || `Articles in ${category.name} from ZainCodes: practical guides and production lessons from a working developer.`,
     alternates: { canonical: `/blog/category/${slug}` },
     // Empty categories stay reachable (no 404) but out of search indexes
     // until they have published articles.

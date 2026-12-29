@@ -27,7 +27,7 @@ export default async function BlogIndexPage({
 }) {
   const sp = await searchParams;
   const page = Math.max(1, Number(sp.page || 1) || 1);
-  const limit = 9;
+  const limit = 24;
   const { posts, total } = await listPublishedPosts({
     limit,
     offset: (page - 1) * limit,
